@@ -1,3 +1,5 @@
+import {installChartReadouts} from '../../scripts/enhance-charts.mjs';
+import {installRoutes} from '../ui/tools';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { Masthead } from '../ui/Masthead';
@@ -5,12 +7,10 @@ import { sections } from '../ui/sections';
 import { useDesk } from '../ui/useDesk';
 import { installDeskCopy } from '../ui/terminal-copy';
 
-import { QuantLab } from '../ui/lab/QuantLab';
+import { Studies } from '../ui/lab/Studies';
 
 export default function InstitutionalDesk() {
   const view = useDesk();
-  const [lab, setLab] = useState(false);
-  const [visited, setVisited] = useState(false);
   const [csrf, setCsrf] = useState('');
   const section = sections.find(item => item.id === view.stage) || sections[0];
   useEffect(() => {
@@ -25,6 +25,8 @@ export default function InstitutionalDesk() {
     const attribution = document.getElementById('deskImpact');
     if (chart && attribution?.parentNode === chart.parentNode) attribution.before(chart);
   }, [view.ready]);
+  useEffect(() => view.ready ? installRoutes() : undefined,[view.ready]);
+  useEffect(() => installChartReadouts(),[]);
   useEffect(() => installDeskCopy(), []);
   useEffect(() => {
     const consoleBar = document.querySelector('.qx-console');
@@ -39,7 +41,6 @@ export default function InstitutionalDesk() {
     return () => observer.disconnect();
   }, []);
   function navigate(stage, tool) {
-    if(stage==='lab'){setVisited(true);setLab(true);return;}
     window.QuantistesFlatDesk?.go(stage, tool);
     window.scrollTo({top:0,behavior:'instant'});
     requestAnimationFrame(() => document.getElementById('desk-intestazione')?.focus({preventScroll:true}));
@@ -49,7 +50,7 @@ export default function InstitutionalDesk() {
     <div className="qx"><a className="qx-skip" href="#desk-intestazione">Vai all’area di lavoro</a>
       <Masthead view={view} section={section} navigate={navigate} csrf={csrf}/>
     </div>
-    {visited && <QuantLab active={lab} onClose={() => setLab(false)}/>}
+    {view.ready && <Studies view={view} navigate={navigate}/>}
     <noscript>Attiva JavaScript per utilizzare i calcoli del desk.</noscript>
   </>;
 }

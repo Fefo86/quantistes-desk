@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const initial = { stage:'score', ready:false, clock:'', replay:'Replay', replayBusy:false, source:'', tape:[], compact:false };
+const initial = { stage:'score', tool:'decision', ready:false, clock:'', replay:'Replay', replayBusy:false, source:'', tape:[], compact:false };
 export function useDesk() {
   const [view, setView] = useState(initial);
   useEffect(() => {
@@ -16,6 +16,7 @@ export function useDesk() {
       const state = {
         ready: Boolean(router && document.getElementById('deskBoard')),
         stage: router?.state().stage || 'score',
+        tool: router?.state().tool || 'decision',
         clock: text('q13Clock'),
         source: text('q13RunMode'),
         replay: (replay?.textContent || 'Replay').replace(/^[▶▷►↺⟳\s]+/u,''),

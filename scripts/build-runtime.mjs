@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { localMarketMarkup, localMarketSource, localMarketStyles } from './local-market.mjs';
-import { themeChartSource } from './theme-chart-source.mjs';
+import { localMarketMarkup, localMarketStyles } from './local-market.mjs';
+import { deliveredSource } from './runtime-source.mjs';
 import { terminalMaterials } from './terminal-materials.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -54,7 +54,7 @@ for (const node of manifest.nodes) {
     if (html.trim()) { flush(); layout.push(localMarketMarkup(html)); }
     continue;
   }
-  const value = themeChartSource(node.id || node.path, localMarketSource(node.path, load(node)));
+  const value = deliveredSource(node,load(node));
   if (node.id?.startsWith('inst-bin-')) {
     lazy.push([node.id, asset(node.id, 'txt', value)]);
     group.push([node.id, node.type, '']);
@@ -77,7 +77,7 @@ const worker = asset('quant-lab-worker', 'js', ['vol','hedges','flow','analysis'
 const bridge = asset('quant-lab-data', 'js', ['bridge','flow','hedges'].map(labFile).join('\n;\n'));
 layout.push('<script id="ql-bridge" data-worker="' + worker + '" src="' + bridge + '"></script>');
 const originalCss = asset('workspaces', 'css', terminalMaterials(sheets.join('\n')));
-const uiFiles = ['tokens.css','chrome.css','workspace.css','mobile.css','terminal-charts.css','lab.css','lab-charts.css'];
+const uiFiles = ['tokens.css','chrome.css','workspace.css','mobile.css','terminal-charts.css','lab.css','lab-charts.css','terminal.css'];
 const theme = asset('institutional','css',uiFiles.map(file => fs.readFileSync(path.join(root, 'src/styles',file),'utf8')).join('\n') + localMarketStyles);
 const fontDir = path.join(root, 'public/ui-fonts');
 fs.rmSync(fontDir,{recursive:true,force:true});

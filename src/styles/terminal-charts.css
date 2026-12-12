@@ -1,16 +1,17 @@
 /* Quantistes native instruments. The renderer owns its coordinates, data and input events. */
 html.quantistes {
-  --chart-paper: #090b0d;
-  --chart-panel: #121519;
-  --chart-grid: #292e35;
-  --chart-rule: #4e555f;
-  --chart-ink: #f0f2ee;
-  --chart-tick: #b8c0c7;
-  --chart-amber: #ffb258;
-  --chart-cyan: #47cde5;
-  --chart-magenta: #e78bd5;
-  --chart-green: #65d99b;
-  --chart-red: #ff7885;
+  --chart-paper: #000000;
+  --chart-panel: #101214;
+  --chart-grid: #212327;
+  --chart-rule: #484c54;
+  --chart-ink: #e8e9eb;
+  --chart-tick: #c5cbd2;
+  --chart-amber: #ffad2e;
+  --chart-cyan: #56d6ff;
+  --chart-yellow: #ffdb57;
+  --chart-magenta: #e899f5;
+  --chart-green: #27e58a;
+  --chart-red: #ff5b56;
   --chart-type: var(--terminal-mono, "IBM Plex Mono", ui-monospace, monospace);
 }
 
@@ -22,10 +23,11 @@ html.quantistes #q13App :is(.rf-plot,.uf-scope,.q13-plot,.qt360-plot,.q26-plot) 
 }
 html.quantistes body #q13App #deskBoard .desk-plot-wrap {
   container: es-plot / inline-size;
+  position: relative;
   box-sizing: border-box;
   min-width: 0;
   margin: 0 !important;
-  padding: .55rem .55rem .1rem;
+  padding: .74rem .8rem .25rem;
   background: var(--chart-paper) !important;
   border-block: 1px solid var(--chart-grid);
 }
@@ -35,7 +37,7 @@ html.quantistes body #q13App #deskBoard .desk-figure #deskOutcomeChart {
   min-width: 0 !important;
   min-height: 0 !important;
   height: auto !important;
-  max-height: min(68vh, 880px) !important;
+  max-height: min(70vh, 1000px) !important;
   overflow: visible;
   touch-action: pan-y pinch-zoom;
   font: 400 14px var(--chart-type);
@@ -45,7 +47,7 @@ html.quantistes body #q13App #deskBoard #deskOutcomeChart text {
   fill: var(--chart-tick) !important;
   font-family: var(--chart-type) !important;
   font-size: var(--es-label, 14px) !important;
-  font-weight: 400;
+  font-weight: 500;
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0 !important;
 }
@@ -58,9 +60,18 @@ html.quantistes #deskOutcomeChart polyline {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-html.quantistes #deskOutcomeChart path[stroke="#292e35"] {
+html.quantistes #deskOutcomeChart path[stroke="#212327"] {
   vector-effect: non-scaling-stroke;
-  stroke-width: .8;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  stroke-dasharray: none;
+}
+html.quantistes #deskOutcomeChart :is(path[fill], rect[x="828"]) {
+  shape-rendering: crispEdges;
+}
+html.quantistes #deskOutcomeChart path:is([stroke="#27e58a"],[stroke="#ff5b56"]) {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.4px;
 }
 html.quantistes #deskOutcomeChart .desk-cursor line,
 html.quantistes #q13App .rf-plot #irCross line {
@@ -73,7 +84,7 @@ html.quantistes body #q13App #deskBoard .desk-legend {
   gap: .4rem 1rem !important;
   background: var(--chart-paper);
   color: var(--chart-tick) !important;
-  font: 400 .76rem/1.5 var(--chart-type) !important;
+  font: 500 .78rem/1.5 var(--chart-type) !important;
 }
 html.quantistes body #q13App #deskBoard .desk-legend i {
   display: inline-block;
@@ -85,13 +96,13 @@ html.quantistes body #q13App #deskBoard .desk-legend .heatkey {
   width: 3.8rem !important;
   height: .45rem !important;
   background: linear-gradient(to right,
-    #10232d 0 12.5%,#163b4c 12.5% 25%,#1b5266 25% 37.5%,#206d80 37.5% 50%,
-    #2c8797 50% 62.5%,#4cacb6 62.5% 75%,#82cbd0 75% 87.5%,#cff1ee 87.5% 100%) !important;
+    #09182c 0 12.5%,#102e51 12.5% 25%,#134878 25% 37.5%,#10649b 37.5% 50%,
+    #1085b9 50% 62.5%,#22aacd 62.5% 75%,#5dd6ed 75% 87.5%,#cbf8ff 87.5% 100%) !important;
 }
 html.quantistes body #q13App #deskBoard .desk-legend .legMed {
   height: .45rem !important;
   background: linear-gradient(var(--chart-amber),var(--chart-amber)) left top / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg,#c1e7ed 0 4px,transparent 4px 7px) left bottom / 100% 1px no-repeat !important;
+    repeating-linear-gradient(90deg,#c9ecff 0 4px,transparent 4px 7px) left bottom / 100% 1px no-repeat !important;
 }
 html.quantistes body #q13App #deskBoard #deskLegend:has(.heatkey) > span:last-child::before {
   content: "";
@@ -131,6 +142,53 @@ html.quantistes #q13App :is(.rf-plot,#deskOutcomeChart,.uf-scope):focus-visible 
   outline-offset: -2px;
 }
 
+/* The marginal scale occupies a second axis after the last clock tick. */
+html.quantistes #deskOutcomeChart text[x="812"][y="369"] {text-anchor:end}
+html.quantistes body #q13App #deskBoard #deskOutcomeChart text[x="828"][y="14"] {
+  fill: var(--chart-magenta) !important;
+}
+html.quantistes body #q13App #deskBoard #deskOutcomeChart text[x="58"][y="14"] {
+  fill: var(--chart-yellow) !important;
+}
+html.quantistes #deskOutcomeChart #deskCross { stroke: var(--chart-ink); stroke-dasharray: 4 3; }
+html.quantistes #deskOutcomeChart #deskHorizontal { stroke: var(--chart-cyan); opacity: 1; }
+html.quantistes #deskOutcomeChart #deskDot { fill: var(--chart-yellow); }
+html.quantistes #deskOutcomeChart:focus-visible { outline-offset: 3px; }
+html.quantistes #deskBoard .desk-plot-wrap[data-reading=lock] #deskCross {
+  stroke: var(--chart-yellow); stroke-dasharray: none;
+}
+html.quantistes body #q13App #deskBoard #deskReadLine {
+  color: var(--chart-ink) !important;
+  font: 500 .81rem/1.5 var(--chart-type) !important;
+  border-top: 1px solid var(--chart-grid);
+  padding: .42rem .8rem .12rem;
+}
+html.quantistes body #q13App #deskBoard #deskCellData {
+  color: var(--chart-tick) !important;
+  font: 400 .77rem/1.5 var(--chart-type) !important;
+  padding: .08rem .8rem .44rem;
+}
+html.quantistes #deskBoard .qt-chart-probe {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  background: #07090bf7;
+  border: 1px solid var(--chart-rule);
+  padding: .37rem .55rem;
+  font: 500 .79rem/1.5 var(--chart-type);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  box-shadow: 0 3px 12px #0008;
+  color: var(--chart-tick);
+  white-space: pre;
+}
+html.quantistes #deskBoard .qt-chart-probe > * {display: block}
+html.quantistes #deskBoard .qt-chart-probe > strong {color: var(--chart-ink)}
+html.quantistes #deskBoard .qt-chart-probe span:nth-of-type(2) {color: var(--chart-amber)}
+html.quantistes #deskBoard .qt-chart-probe[data-kind=events] span:first-of-type {color: var(--chart-green)}
+html.quantistes #deskBoard .qt-chart-probe[data-kind=events] span:nth-of-type(2) {color: var(--chart-red)}
+html.quantistes #deskBoard .qt-chart-probe[data-kind=events] span:last-of-type {color: var(--chart-cyan)}
+
 /* The ES viewBox remains in native coordinates. Axis text scales back up on narrow
    panels. Move the marginal profile's captions onto their own line on phone screens. */
 @container es-plot (max-width: 850px) {
@@ -138,6 +196,7 @@ html.quantistes #q13App :is(.rf-plot,#deskOutcomeChart,.uf-scope):focus-visible 
 }
 @container es-plot (max-width: 680px) {
   #deskOutcomeChart { --es-label: 20.5px; --es-head: 18px; }
+  #deskOutcomeChart text[x="58"][y="369"] {text-anchor:start;}
 }
 @container es-plot (max-width: 560px) {
   #deskOutcomeChart { --es-label: 24px; --es-head: 22px; }
@@ -146,29 +205,130 @@ html.quantistes #q13App :is(.rf-plot,#deskOutcomeChart,.uf-scope):focus-visible 
   #deskOutcomeChart { --es-label: 29px; --es-head: 25px; }
 }
 @container es-plot (max-width: 392px) {
-  #deskOutcomeChart { --es-label: 34px; --es-head: 29px; }
+  #deskOutcomeChart { --es-label: 33px; --es-head: 29px; }
 }
 @container es-plot (max-width: 335px) {
   #deskOutcomeChart { --es-label: 37px; --es-head: 32px; }
 }
 @container es-plot (max-width: 295px) {
-  #deskOutcomeChart { --es-label: 41px; --es-head: 37px; }
+  #deskOutcomeChart { --es-label: 37px; --es-head: 35px; }
   #deskOutcomeChart[viewBox="0 0 840 389"] { --es-head: 32px; }
 }
 @container es-plot (max-width: 600px) {
-  #deskOutcomeChart {margin-block: .25rem max(1rem, 6cqw) !important;}
+  #deskOutcomeChart {margin-block: .35rem max(1rem, 5cqw) !important;}
   #deskOutcomeChart[viewBox="0 0 930 389"] text[x="812"][y="14"] {transform:translateX(-130px);}
   #deskOutcomeChart text[x="828"][y="14"] {text-anchor:end;transform:translateX(80px);}
-  #deskOutcomeChart text[x="828"][y="369"] {transform:translateY(34px);}
-  #deskOutcomeChart text[x="908"][y="369"] {transform:translateY(64px);}
+  #deskOutcomeChart text[x="828"][y="369"] {transform:translate(-91px, 51px);}
+  #deskOutcomeChart text[x="908"][y="369"] {transform:translateY(51px);}
   #deskOutcomeChart polyline {vector-effect:non-scaling-stroke;stroke-width:1.35px;}
   #deskOutcomeChart polyline[stroke-width="4.7"] {stroke-width:3px;}
   #deskOutcomeChart polyline[stroke-width="2.65"] {stroke-width:1.7px;}
   #deskOutcomeChart polyline[stroke-width="1.25"] {stroke-width:.85px;}
 }
-@media (max-width: 700px) {
+@container es-plot (max-width: 392px) {
+  #deskOutcomeChart {margin-block-end: 10cqw !important}
+  #deskOutcomeChart text[y="369"][text-anchor=middle] {transform: translateY(31px)}
+  #deskOutcomeChart text[x="58"][y="369"] {text-anchor:middle}
+  #deskOutcomeChart text[x="812"][y="369"] {transform: translate(31px,31px)}
+  #deskOutcomeChart text[x="828"][y="369"] {transform: translate(-91px,88px)}
+  #deskOutcomeChart text[x="908"][y="369"] {transform: translateY(88px)}
+}
+@media (max-width: 1160px) {
   html.quantistes body #q13App #deskBoard .desk-plot-wrap {
     overflow: hidden !important;
-    padding: .8rem .7rem .35rem 1.4rem;
+    padding: .8rem .55rem .45rem 1.7rem;
   }
 }
+
+/* SVG and canvas viewing surfaces. Keep the original cursor hit-testing and trace hues. */
+html.quantistes :is(#q13App .q13-view.on, .view.active, #deskChartModal) :is(.js-plotly-plot,svg[role=img],.q13-plot,.rf-plot,.q26-plot,.uf-scope,.qt360-plot) {
+  font-variant-numeric: tabular-nums lining-nums;
+  background-color: var(--chart-paper) !important;
+  border-radius: 0 !important;
+}
+html.quantistes :is(#q13App .q13-view.on, .view.active, #deskChartModal) svg[viewBox] text {
+  font-family: var(--chart-type) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0;
+}
+html.quantistes :is(#q13App .q13-view.on, .view.active, #deskChartModal) svg[viewBox] :is(line,path)[stroke="#212327"] {
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+  stroke-width: 1px;
+}
+html.quantistes :is(#q13App .q13-view.on,.view.active,#deskChartModal) .js-plotly-plot :is(.xtick,.ytick,.legend,.hoverlayer) text {
+  font-family: var(--chart-type) !important;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+html.quantistes :is(#q13App .q13-view.on,.view.active,#deskChartModal) .js-plotly-plot :is(.xtick,.ytick) text {
+  font-size: clamp(12px,.72rem,16px) !important;
+  fill: var(--chart-tick) !important;
+}
+html.quantistes :is(#q13App .q13-view.on,.view.active,#deskChartModal) .gridlayer path {
+  shape-rendering: crispEdges;
+}
+html.quantistes :is(#q13App .q13-view.on,.view.active,#deskChartModal) .js-plotly-plot .js-line {
+  stroke-linejoin: round;
+}
+html.quantistes #q13App .q13-view.on :is(.st-cross i,.st-cross b) {
+  border-color: var(--chart-cyan) !important;
+}
+html.quantistes body #deskChartActions,
+html.quantistes body #deskChartModal,
+html.quantistes #deskChartModal .desk-modal-head,
+html.quantistes #deskChartModal .desk-modal-status {
+  background: var(--chart-panel) !important;
+  border-color: var(--chart-rule) !important;
+  color: var(--chart-ink) !important;
+  font-family: var(--chart-type) !important;
+  box-shadow: none !important;
+}
+html.quantistes body #deskChartActions {padding: 0; gap: 1px;}
+html.quantistes #deskChartModal .desk-modal-head { flex-wrap: wrap; gap: .55rem; }
+html.quantistes #deskChartModal .desk-modal-head strong {
+  color: var(--chart-amber) !important;
+  font: 600 1rem/1.3 var(--chart-type) !important;
+}
+html.quantistes #deskChartModal .desk-modal-body { background: var(--chart-paper) !important; }
+html.quantistes #deskChartModal::backdrop {background: rgb(0 0 0 / .8) !important;}
+html.quantistes body :is(#deskChartActions, #deskChartModal) button {
+  background: var(--chart-panel) !important;
+  color: var(--chart-tick) !important;
+  font: 500 .75rem/1.25 var(--chart-type) !important;
+  border: 1px solid var(--chart-grid) !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+}
+html.quantistes body :is(#deskChartActions, #deskChartModal) button:is(:hover, :focus-visible) {
+  background: var(--chart-amber) !important;
+  color: var(--chart-paper) !important;
+  border-color: var(--chart-amber) !important;
+}
+html.quantistes #deskChartModal .desk-copy.desk-chart text {
+  font: 500 14px var(--chart-type) !important;
+}
+html.quantistes #deskChartModal .desk-copy.desk-chart text[x="812"][y="369"] {text-anchor:end !important}
+html.quantistes #deskChartModal .desk-modal-status { font-size: .79rem !important; }
+@media (max-width: 560px) {
+  html.quantistes #deskChartModal .desk-modal-head > div {display:flex;flex-wrap:wrap}
+  html.quantistes #deskChartModal .desk-modal-head {padding: .6rem;}
+  html.quantistes #deskChartModal .desk-modal-head strong {font-size: .88rem !important}
+}
+html.quantistes body #deskChartActions[data-axis-row=wide] {
+  transform: translate(calc(50% - var(--probe-offset)), -11px);
+}
+html.quantistes body #deskChartActions[data-axis-row=narrow] {
+  transform: translateY(calc(-100% - 1rem));
+}
+html.quantistes body #deskChartActions[data-axis-row] button {
+  font-size: clamp(11px, .7rem, 14px) !important;
+  padding: 4px 6px !important;
+}
+/* Plotly's native light range buttons need their own foreground on dark axes. */
+html.quantistes #q13App .js-plotly-plot .rangeselector .button text{
+  fill:#121416!important;font-family:var(--chart-type)!important;font-size:12px!important;font-weight:600!important
+}
+html.quantistes #q13App .js-plotly-plot .rangeselector .button:hover rect{fill:var(--chart-amber)!important}
+html.quantistes #q13App .js-plotly-plot .modebar-btn .icon path{fill:var(--chart-tick)!important}
+html.quantistes #q13App .js-plotly-plot .modebar-btn:is(.active,:hover) .icon path{fill:var(--chart-amber)!important}

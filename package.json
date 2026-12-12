@@ -8,6 +8,7 @@
     "build": "node scripts/build-runtime.mjs && next build --webpack && node scripts/finish-export.mjs",
     "verify": "node scripts/verify-origin.mjs && node --test tests/*.mjs",
     "test:lab": "node scripts/check-lab.mjs out",
+    "test:desk": "node scripts/check-level-action.mjs out && node scripts/check-lab.mjs out && node scripts/route-scan.mjs out",
     "benchmark:lab": "node scripts/lab-benchmark.mjs --write"
   },
   "dependencies": {

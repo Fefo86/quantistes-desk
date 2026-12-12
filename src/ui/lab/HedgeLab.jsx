@@ -46,13 +46,13 @@ function HedgeResults({result,analysis}){
     <Panel title="P&L di copertura · USD" kicker="01">
       <Table caption="Confronto sui percorsi di test" cols={['Strategia','P&L medio','Dev. standard','RMSE','Costi medi','Turnover SPX','VaR 95%','ES 95%']}
         rows={[['Delta',delta],['Rete',neural]].map(([label,v])=>[label,...['mean','sd','rmse','cost','turnover','var95','es95'].map(k=>num(v[k]))])}/>
-      <details><summary>Differenze tra rete e delta · IC 95%</summary>
+      <div className="ql-uncertainty">
         <Table caption="Differenze appaiate" cols={['Metrica','Rete − delta','Limite inferiore','Limite superiore']}
           rows={[['RMSE','rmse'],['P&L medio','mean'],['Costi','cost']].map(([label,key])=>{
             const d=result.difference[key];return [label,num(d.estimate),num(d.low),num(d.high)];
           })}/>
         <p>Valori in USD. Intervalli approssimati su {result.difference.pairs} coppie antitetiche indipendenti di test, a rete fissata.</p>
-      </details>
+      </div>
       <p>ES = perdita media nel 5% dei casi peggiori. I risultati riguardano il portafoglio inserito in questo simulatore. Il desk non invia ordini. Moltiplicatore 100 USD. Limite {num(result.limit)} unità e {num(result.turnLimit)} per ordine.</p>
     </Panel>
     <Exposure result={result}/>
@@ -66,7 +66,8 @@ function HedgeResults({result,analysis}){
 export function HedgeLab({analysis,busy,showModels,submit,setError}){
   const [model,choose]=useState('heston'),[file,setFile]=useState(null),[result,setResult]=useState(null);
   const [cfg,configure]=useState({costBps:.25,impactBps:0,moveBps:0,epochs:15,limit:'',turnLimit:''});
-  if(!analysis)return <Panel title="Portafoglio SPXW"><p>Seleziona la seduta e simula i percorsi prima di addestrare la rete.</p>
+  if(!analysis&&busy)return null;
+  if(!analysis)return <Panel title="Portafoglio SPXW"><p>Seleziona la seduta in Distribuzioni Q/P prima di addestrare la rete.</p>
     <button className="ql-primary" onClick={showModels}>Apri distribuzioni</button></Panel>;
   const s=analysis.meta;
   const params=model==='heston'?analysis.h.params:analysis.r.params;
@@ -80,7 +81,7 @@ export function HedgeLab({analysis,busy,showModels,submit,setError}){
     const csv=file?.csv||template();
     submit('Addestramento e verifica su percorsi separati…',
       ()=>({type:'hedge',params,csv,costs,barrier:analysis.comparison.barrier}),
-      r=>setResult({source:analysis,data:{...r,model,params,book:window.QLHedge.parse(csv),asof:s.asof,expiry:s.expiry,moveBps:costs.moveBps}}));
+      r=>setResult({source:analysis,data:{...r,model,params,book:window.QLHedge.parse(csv),asof:s.asof,expiry:s.expiry,moveBps:costs.moveBps}}),'hedge');
   };
   return <>
     <div className="ql-row"><strong>{s.source} · {s.asof.replace('T',' ')} ET · scadenza {s.expiry}</strong><button onClick={showModels}>Cambia simulazione</button></div>
@@ -101,14 +102,14 @@ export function HedgeLab({analysis,busy,showModels,submit,setError}){
           {file && <button type="button" onClick={()=>{setFile(null);setResult(null)}}>Ripristina esempio</button>}
           <small>{file?'Controlla strike, scadenza e IV del file.':'Esempio simulato · vendita di uno straddle ATM allo strike '+num(Math.round(s.spot/5)*5,0)}</small>
         </div>
-        <details><summary>Limiti, costi e formato posizioni</summary>
+        <div className="ql-risk">
           <div className="ql-inputs">
             {field('limit','Limite posizione SPX',1e7,true)}{field('turnLimit','Limite ordine SPX',1e7,true)}
             {field('impactBps','Slippage (pb / 1.000)',100)}
           </div>
           <p>Colonne strike, side (C/P), qty (contratti firmati), iv (decimale). Usa una riga per posizione. Il segno positivo indica una posizione lunga. I limiti automatici sono il numero lordo di contratti per la posizione e il doppio per ordine. La liquidazione finale è obbligatoria.</p>
           <p>Impatto e slippage sono ipotesi per 1.000 equivalenti SPX. Il primo agisce sul prezzo in uno stress separato, il secondo è un costo di esecuzione.</p>
-        </details>
+        </div>
       </fieldset>
     </form>
     {result?.source===analysis ? <HedgeResults analysis={analysis} result={result.data}/> :

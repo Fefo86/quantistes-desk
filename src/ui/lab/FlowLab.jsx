@@ -19,6 +19,12 @@ function Validation({report}){
         return [label,show(m.base),show(m.flow),show(m.delta),m.lo==null?'—':'['+show(m.lo)+' … '+show(m.hi)+']',
           m.lo==null?'Test insufficienti':m.hi<0?'Errore inferiore':m.lo>0?'Errore superiore':'Inconclusivo'];
       })}/>
+    {t.n>0 && <Table caption="Calibrazione delle probabilità di chiusura"
+      cols={['Fascia P','N storico','P storica','Osservata','N flussi','P flussi','Osservata con flussi']}
+      rows={t.calibration.base.bins.map((b,i)=>{
+        const f=t.calibration.flow.bins[i];
+        return [pct(b.lower,0)+' – '+pct(b.upper,0),b.n,pct(b.expected),pct(b.realized),f.n,pct(f.expected),pct(f.realized)];
+      })}/>}
     {history.length>1 && <Lines label="Errore Brier cumulato · chiusura" x={history.map((_,i)=>i+1)}
       xFormat={v=>history[v-1]?.date||''} series={[{label:'Brier · P storico',values:cumulative('base')},
         {label:'Brier · P flussi',values:cumulative('flow'),color:'#63db98'}]}/>}
@@ -64,7 +70,7 @@ export function FlowLab({busy,submit,setError,analysis}){
           </div>
         </fieldset>
       </form>
-      <details open={!result}><summary>Come compilare il CSV</summary>
+      <details><summary>Come compilare il CSV</summary>
         <p>Una riga per seduta regolare, in ordine crescente e alla stessa ora ET. Elimina dal modello le sedute senza dati. Servono almeno 60 sedute complete e 20 analoghi effettivi. Per la previsione aggiungi una riga finale con esito e ora di rilascio vuoti.</p>
         <Table caption="Campi del file dei flussi" cols={['Campo','Contenuto']} rows={[
           ['cutoff','Minuto della previsione, ad es. 2026-07-01T09:45:00-04:00'],

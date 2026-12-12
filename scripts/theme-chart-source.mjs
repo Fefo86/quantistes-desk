@@ -16,15 +16,15 @@ export const chartRendererIds = Object.freeze([
 const renderers = new Set(chartRendererIds);
 
 export const chartColors = Object.freeze({
-  paper:'#090b0d', panel:'#121519', grid:'#292e35', rule:'#4e555f',
-  muted:'#929ba5', tick:'#b8c0c7', ink:'#f0f2ee',
-  amber:'#ffb258', cyan:'#47cde5', blue:'#92c6ff', magenta:'#e78bd5',
-  green:'#65d99b', red:'#ff7885', amberLight:'#efcf86', violet:'#b9a0f5',
-  turquoise:'#8fdcd1', redLow:'#733b48', greenLow:'#295d47',
+  paper:'#000000', panel:'#101214', grid:'#212327', rule:'#484c54',
+  muted:'#a8afb7', tick:'#c5cbd2', ink:'#e8e9eb',
+  amber:'#ffad2e', cyan:'#56d6ff', blue:'#438ef7', magenta:'#e899f5',
+  green:'#27e58a', red:'#ff5b56', amberLight:'#ffdb57', violet:'#b79cff',
+  turquoise:'#63e8df', redLow:'#792e32', greenLow:'#14623f',
 });
 const C = chartColors;
 export const densityColors = Object.freeze([
-  '#10232d','#163b4c','#1b5266','#206d80','#2c8797','#4cacb6','#82cbd0','#cff1ee'
+  '#09182c','#102e51','#134878','#10649b','#1085b9','#22aacd','#5dd6ed','#cbf8ff'
 ]);
 
 // Only these literal pigments are eligible for replacement. A renderer-specific match
@@ -52,6 +52,13 @@ swatch(C.amberLight, 'd7b38f dacb8a dace80 dbca85 e6c68e');
 swatch(C.redLow, '955e71');
 swatch(C.greenLow, '397e80');
 
+// Secondary renderer pigments (cursor, threshold, contour and inspection labels).
+swatch(C.ink, 'ece4cd e2decb e5dfcc f0e6ce efe6ce');
+swatch(C.tick, 'e9e2cd');
+swatch(C.cyan, '80cef3 60a7ca');
+swatch(C.amberLight, 'ebe3cd');
+swatch('#b0eaff', 'b8e7f8 b7e7f8');
+
 // Named color tables restore meaning where the legacy design assigned one literal
 // to multiple roles. Only color-valued properties inside the specified table match.
 const namedTables = {
@@ -65,13 +72,18 @@ const namedTables = {
 const roles = {
   bg:C.paper, paper:C.paper, deep:C.paper, grid:C.grid, line:C.rule, muted:C.muted, dim:C.muted,
   sub:C.tick, text:C.tick, tick:C.tick, ink:C.ink, white:C.ink, fg:C.ink, silver:C.ink,
-  axis:C.tick, gray:C.muted, gold:C.amber, amber:C.amber, mid:C.amber, lo:'#c1e7ed',
+  axis:C.tick, gray:C.muted, gold:C.amber, amber:C.amber, mid:C.amber, lo:'#c9ecff',
   open:C.cyan, cyan:C.cyan, cyanBright:'#a4f0ed', ice:C.cyan, mint:C.green, green:C.green,
   red:C.red, teal:C.turquoise, blue:C.blue, violet:C.magenta, purple:C.magenta, q:C.amber,
   p:C.cyan, delta:C.blue, gamma:C.amber, vanna:C.magenta, charm:C.cyan, speed:C.green, color:C.red,
   CVI:C.amber, SMOOTH:C.cyan, CFLEX:C.magenta, SSVI:'#d9e9ed'
 };
 const local = {
+  'terminal-worker':{'#e4dfcc':C.red},
+  'qt-daily-runtime':{'#e4dfcc':C.amber},
+  'qt360-runtime':{'#539abf':C.cyan},
+  'quantistes-v13-runtime':{'#66aed0':C.cyan,'#3f85ad':C.blue,'#4a91b7':C.cyan},
+  'quantistes-v24-runtime':{'#dedbcb':C.amber,'#e1ddcb':C.magenta},
   'desk-chart-inspector':{'#4c667a':C.rule, '#a7d8e6':C.cyan, '#1b3244':C.panel, '#72949f':C.amber},
   'institutional-desk':{'#99b3ca':C.rule, '#9fc3f4':C.cyan, '#98b1ca':C.tick},
   'studio-studio':Object.fromEntries(['#1b344b','#24485e','#2c6172','#397b84','#519695','#78b4aa','#afd1bc','#f0e6c9'].map((key,i)=>[key,densityColors[i]])),
@@ -110,12 +122,15 @@ const triples = {
   }
 };
 const alphaColors = {
+  'quantistes-v13-runtime':{'134,203,230':C.cyan},
+  'quantistes-v24-runtime':{'90,162,197':C.cyan,'211,212,200':C.amber},
+  'distribution_ui':{'142,209,234':C.cyan},
   'qt-dynamic-p-charts':{'123,194,223':C.cyan,'73,125,179':C.blue,'178,207,248':C.blue,'183,206,255':C.magenta,'224,220,203':C.amber,'227,222,204':C.ink},
   'quantistes-physical-runtime':{'110,183,215':C.cyan,'157,194,244':C.blue,'124,170,229':C.blue,'220,218,202':C.amber,'225,221,203':C.ink,'177,198,218':C.tick},
   'qt360-runtime':{'67,137,176':C.tick,'131,200,228':C.cyan,'136,204,231':C.cyan,'210,211,200':C.amber,'218,216,202':C.amber,'222,219,203':C.amber},
   'studio-studio':{'164,198,245':C.magenta,'245,239,222':C.red},
   'flow-advanced-v3':{'30,61,91':C.grid,'207,209,199':C.red,'93,164,199':C.green},
-  'quantistes-v7-operational':{'212,213,200':C.red,'88,141,200':C.green,'93,165,200':C.cyan,'12,33,53':C.panel,'204,224,253':C.tick},
+  'quantistes-v7-operational':{'131,200,228':C.cyan,'224,220,203':C.amber,'225,221,203':C.ink,'103,156,218':C.tick,'125,195,224':C.cyan,'84,137,195':C.blue,'107,180,212':C.cyan,'242,231,207':C.ink,'212,213,200':C.red,'88,141,200':C.green,'93,165,200':C.cyan,'12,33,53':C.panel,'204,224,253':C.tick},
   'quantistes-v26-realized-multitf':{'108,159,220':C.cyan,'133,177,234':C.cyan,'129,198,227':C.cyan,'222,219,203':C.amber,'123,150,171':C.tick},
   'qt-daily-runtime':{'79,131,188':C.tick},
   'atlas-document':{'8,25,42':C.paper,'9,27,44':C.panel,'219,217,202':C.ink},
@@ -170,7 +185,7 @@ function themePaint(id, text) {
 }
 
 // A srcdoc has its own font set. Supply the same self-hosted face at its parent origin.
-const atlasCSS = `\n@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("/ui-fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}\n:root{--bg:${C.paper};--panel:${C.panel};--line:${C.grid};--edge:${C.rule};--text:${C.ink};--soft:${C.tick};--dim:${C.muted};--gold:${C.amber};--cyan:${C.cyan};--mint:${C.green};--red:${C.red};--blue:${C.blue};--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Mono",monospace}canvas{font-variant-numeric:tabular-nums}\n`;
+const atlasCSS = `\n@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("/ui-fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}\n:root{--bg:${C.paper};--panel:${C.panel};--line:${C.grid};--edge:${C.rule};--text:${C.ink};--soft:${C.tick};--dim:${C.muted};--gold:${C.amber};--cyan:${C.cyan};--mint:${C.green};--red:${C.red};--blue:${C.blue};--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Mono",monospace}canvas{background:${C.paper};font-variant-numeric:tabular-nums;image-rendering:auto}svg text{font-family:var(--mono);font-variant-numeric:tabular-nums}body{background:${C.paper}!important}button:focus-visible,canvas:focus-visible{outline:2px solid ${C.cyan};outline-offset:-2px}\n`;
 function themeAtlas(source) {
   const doc = Buffer.from(source.trim(),'base64').toString('utf8');
   const painted = doc.replace(/(<(style|script)\b([^>]*)>)([\s\S]*?)(<\/\2\s*>)/gi, (all,open,kind,attrs,body,close) => {

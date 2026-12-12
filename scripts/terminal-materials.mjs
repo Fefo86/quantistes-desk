@@ -1,9 +1,9 @@
 // Apply the desk palette to the archived stylesheets, including native tool windows.
 function remapCool(r, g, b) {
   const light = .213 * r + .715 * g + .072 * b;
-  if (light < 17) return [3, 4, 5];
-  if (light < 28) return [9, 10, 11];
-  if (light < 40) return [17, 18, 20];
+  if (light < 17) return [0, 0, 0];
+  if (light < 28) return [0, 0, 0];
+  if (light < 40) return [9, 10, 12];
   if (light < 55) return [31, 32, 34];
   if (light < 80) return [53, 55, 58];
   if (light < 105) return [87, 90, 93];
@@ -16,10 +16,10 @@ function remapCool(r, g, b) {
 function palette(r, g, b) {
   if (b >= g && g >= r && b - r > 5) return remapCool(r, g, b);
   // The archived palette also uses pale blue-green for gains and warm red for losses.
-  if (g > r + 24 && b >= g - 4 && b < g + 14 && g > 118) return [83, 211, 226];
-  if (g > r + 20 && g > b + 6 && g > 120) return [88, 210, 136];
-  if (r > 145 && r > g + 27 && r > b + 20 && Math.abs(b - g) < 32) return [245, 111, 114];
-  if (r > 145 && r > g + 8 && g > b + 25) return [246, 177, 78];
+  if (g > r + 24 && b >= g - 4 && b < g + 14 && g > 118) return [86, 214, 255];
+  if (g > r + 20 && g > b + 6 && g > 120) return [39, 229, 138];
+  if (r > 145 && r > g + 27 && r > b + 20 && Math.abs(b - g) < 32) return [255, 91, 86];
+  if (r > 145 && r > g + 8 && g > b + 25) return [255, 173, 46];
   if (Math.max(r,g,b)-Math.min(r,g,b)<26 && Math.min(r,g,b)>185) return [231,231,232];
   return [r, g, b];
 }

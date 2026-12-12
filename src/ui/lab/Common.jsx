@@ -50,8 +50,8 @@ export function Table({cols,rows,caption}){
   </table></div>;
 }
 export const labels={
-  q:['Q · opzioni','#f8b451'],p:['P · desk','#65c7ff'],heston:['Heston','#63db98'],rough:['Rough Bergomi','#f493c8'],
-  base:['P · storico','#65c7ff'],flow:['P · flussi','#63db98'],stress:['Con impatto','#f8b451']
+  q:['Q · opzioni','#ffad2e'],p:['P · desk','#56d6ff'],heston:['Heston','#27e58a'],rough:['Rough Bergomi','#e899f5'],
+  base:['P · storico','#56d6ff'],flow:['P · flussi','#27e58a'],stress:['Con impatto','#ffad2e']
 };
 const style=key=>({label:labels[key][0],color:labels[key][1]});
 export function Comparison({data,spot,start,end}){

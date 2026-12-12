@@ -24,7 +24,7 @@ La build genera `out/` per il confezionamento e `dist/` per l’anteprima privat
 | --- | --- |
 | Navigazione, intestazione, struttura React | `src/ui/Navigation.jsx`, `src/ui/Masthead.jsx`, `src/pages/index.jsx` |
 | Nomi delle sette sezioni | `src/ui/sections.js` |
-| Materiali, colori, spaziature e font | `src/styles/tokens.css`, `chrome.css`, `workspace.css`, `mobile.css` |
+| Materiali, colori, spaziature e font | `src/styles/tokens.css`, `chrome.css`, `workspace.css`, `mobile.css`, `terminal.css` |
 | Riga comandi, grafici e connettori | `src/ui/CommandLine.jsx`, `scripts/theme-chart-source.mjs`, `src/styles/terminal-charts.css`, `scripts/local-market.mjs` |
 | Scoreboard, playbook e attribuzione | `desk/scoreboard/` |
 | Mark CVI, greche, term structure e tail risk | `desk/volatility/` |
@@ -38,24 +38,35 @@ La build genera `out/` per il confezionamento e `dist/` per l’anteprima privat
 | Accesso, pagina di login e configurazione del desk | `hosting/desk/` |
 | Autorizzazione su WordPress | `wordpress/quantistes-desk-access/` |
 
-Il router originale espone 32 strumenti e conserva le scelte di vista. React gestisce la cornice, i comandi principali e la navigazione responsive. Grafici e controlli analitici usano direttamente i motori e gli eventi della piattaforma. I blocchi condividono lo stesso documento. Gli script che alimentano i Web Worker mantengono ID, ordine e testo. Il lettore PDF riceve le risorse originali alla prima apertura di un documento. I dati degli import continuano a usare il browser e le modalità di archiviazione previste dal sorgente.
+Il router originale espone 32 strumenti e conserva le scelte di vista. React gestisce la cornice, i comandi principali e la navigazione responsive. Grafici e controlli analitici usano direttamente i motori e gli eventi della piattaforma. I blocchi condividono lo stesso documento. Gli script conservano identificatori e ordine. Le trasformazioni sono controllate in fase di build. Il lettore PDF riceve le risorse originali alla prima apertura di un documento. I dati degli import continuano a usare il browser e le modalità di archiviazione previste dal sorgente.
 
 I feed SineMath/ThetaData, il bridge ES/VIX e OptionsDepth sono disattivati prima di ogni richiesta e polling. Il terminale usa i dati incorporati e gli import locali. Il gateway mantiene lo scambio di autenticazione con WordPress.
 
 ## Parità
 
-`desk/document.json` descrive l’ordine originario e le impronte SHA-256. `npm run verify` ricostruisce l’impronta dell’intero HTML. `node scripts/check-export.mjs` verifica gli SHA-256 dei 111 programmi e dei 20 blocchi dati canonici e confronta l’export con le sole trasformazioni dichiarate per grafici e connettori, compresi gli asset PDF/OCR su richiesta. Esegue i casi numerici di riferimento per ES, CVI/SPXW e ladder.
+`desk/document.json` descrive l’ordine originario e le impronte SHA-256. `npm run verify` ricostruisce l’impronta dell’intero HTML. `node scripts/check-export.mjs` verifica gli SHA-256 dei 111 programmi e dei 20 blocchi dati canonici e confronta l’export con le trasformazioni dichiarate in `scripts/runtime-source.mjs` per correzioni numeriche, grafici e connettori, compresi gli asset PDF/OCR su richiesta. Esegue i casi numerici di riferimento per ES, CVI/SPXW e ladder.
 
 Per importare deliberatamente una nuova edizione, parti da un checkout separato ed esegui `python3 scripts/import-html.py /percorso/nuova-edizione.html`. Verifica le differenze in `desk/` e i riferimenti di parità prima di aggiornare la build. Gli stili si modificano in `src/styles/`. Le regole di presentazione per i renderer legacy sono in `scripts/theme-chart-source.mjs`. Gli identificatori e le isole dati interni all’Atlas restano verificabili.
 
 Le licenze dei caratteri, delle librerie e i notice presenti nel documento originale sono inclusi in `licenses/` e `desk/data/`.
 
-## Quant Lab
+## Analisi integrate
 
-Apri **QUANT LAB** nella barra superiore oppure digita **LAB** nella ricerca. Su mobile il pulsante è **LAB**. Le analisi restano locali e le esportazioni JSON conservano parametri e risultati. I modelli utilizzano un worker dedicato. Il comando Annulla interrompe le simulazioni senza modificare i calcoli nel Data Hub. Le schermate mantengono lo snapshot indicato fino alla successiva simulazione.
+Digita il comando con **Ctrl K** e premi Invio. L'indirizzo della vista si può salvare fra i preferiti. Tutti i moduli usano il browser locale. Le impostazioni della simulazione e i file del portafoglio e dei flussi restano disponibili durante la navigazione fra le viste fino al ricaricamento della pagina. Un nuovo CSV SPXW o il ricalcolo dei livelli invalida la simulazione precedente.
 
-1. **Distribuzioni** usa il risultato CVI calcolato nel Data Hub oppure il replay SPXW delle 09:45 ET. In assenza di una chain valida il laboratorio seleziona il 19 novembre 2026 dallo storico. Puoi cambiare seduta, impostare la soglia in percentuale e confrontare Q, P allineata, Heston e rough Bergomi. Il primo tocco richiede un percorso. La curva Q terminale da sola lascia quel campo vuoto. Se lo spot nel CSV è fuori finestra, puoi scegliere esplicitamente di fare uno scenario dal riferimento impostato. P e flussi restano sospesi in quel caso.
-2. **Deep Hedging** usa le simulazioni della prima schermata. Sostituisci lo straddle di esempio con il portafoglio SPXW firmato per la stessa seduta e scadenza. La rete viene addestrata e valutata nel simulatore. Impatto permanente, costi e limiti sono modificabili. L'impatto di mercato è uno stress ipotetico distinto dalla stima della P.
+| Comando | Vista | Funzioni |
+| --- | --- | --- |
+| DIST | Probabilità fisica → Distribuzioni Q/P | Prezzi, rendimenti, tocco e corridoio |
+| SKEW | Volatilità → Skew e fit | Smile Heston, rough Bergomi, stima di H e controlli MC, Lewis e FFT |
+| HEDGE | Dealer flow → Hedge engine | Portafoglio CSV, delta e rete, costi e impatto |
+| PFLOW | Dealer flow → Flow paths | P storica e condizionata, copertura e calibrazione |
+| HIST | Probabilità fisica → Replay storico | Benchmark SPX e confronto intraday con intervalli simultanei |
+| VIX | Volatilità → Regimi VIX | Serie VIX/VVIX e verifica ES a cinque minuti con finestre disgiunte o complete |
+
+Consulta [la verifica del desk](docs/audit.md) per le modifiche, i risultati e i limiti. I comandi e i percorsi sono in `src/ui/tools.js`. Il componente `src/ui/lab/Studies.jsx` inserisce ogni analisi nella vista di destinazione.
+
+1. **Distribuzioni** usa il risultato CVI calcolato nel Data Hub oppure il replay SPXW delle 09:45 ET. Se non è stato importato un CSV, la data iniziale è il 19 novembre 2026. Con una chain caricata, completa il calcolo nel Data Hub o scegli esplicitamente lo storico. Puoi cambiare seduta, impostare la soglia in percentuale e confrontare Q, P allineata, Heston e rough Bergomi. Il primo tocco richiede un percorso. La curva Q terminale da sola lascia quel campo vuoto. Se lo spot nel CSV è fuori finestra, puoi scegliere esplicitamente di fare uno scenario dal riferimento impostato. P e flussi restano sospesi in quel caso.
+2. **Deep Hedging** usa le simulazioni di Distribuzioni Q/P. Sostituisci lo straddle di esempio con il portafoglio SPXW firmato per la stessa seduta e scadenza. La rete viene addestrata e valutata nel simulatore. Impatto permanente, costi e limiti sono modificabili. L'impatto di mercato è uno stress ipotetico distinto dalla stima della P.
 3. **P con flussi** permette di scaricare date e spot già compilati. Occorrono segnali contemporanei dei dealer, dei CTA e dei fondi a volatilità obiettivo, con gli orari di osservazione e pubblicazione. Il file richiede 60 sedute con esito disponibile e supporto statistico sufficiente. Una riga finale senza esito genera la previsione. Il confronto con la P storica equiponderata usa le stesse sedute. Almeno 30 prove aggiuntive consentono di stimare gli intervalli al 95%. I dati demo ad orari disallineati sono esclusi.
 
 I moduli in `desk/lab/` sono indipendenti dall'HTML canonico. Le viste sono in `src/ui/lab/`, gli stili in `src/styles/lab*.css`. I test dei modelli sono inclusi in `npm run verify`. Dopo la build, esegui `npm run test:lab` con Chrome oppure specifica il percorso di Chromium nella variabile CHROME_BIN. Con `npm run benchmark:lab` rigeneri il confronto storico prima di ricompilare. L'intestazione HTTP X-Quantistes-Release della pagina di accesso contiene le prime 16 cifre esadecimali dello SHA-256 del manifest della build.

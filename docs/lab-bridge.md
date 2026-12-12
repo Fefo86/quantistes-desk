@@ -1,10 +1,10 @@
-# Dati di Quant Lab
+# Sorgenti per simulazioni e coperture
 
 Il modulo `desk/lab/bridge.js` legge il Data Hub e gli archivi locali. Non richiama fornitori esterni, non cambia i parametri del desk e non modifica il modello P selezionato. Ricalcola il replay in uno spazio di lavoro separato.
 
 ## Data Hub
 
-Usa una chain SPXW, calcola i livelli e seleziona il Data Hub come origine del laboratorio. La curva deve avere il certificato CVI, un insieme di prezzi ammissibili e l’audit di Q superato. Lo spot è la mediana dei prezzi del sottostante disponibili al cutoff fra le quote selezionate, filtrati per età. Il valore di settlement inserito manualmente non sostituisce uno spot mancante.
+Usa una chain SPXW, calcola i livelli e seleziona il Data Hub come sorgente in Distribuzioni Q/P. La curva deve avere il certificato CVI, un insieme di prezzi ammissibili e l’audit di Q superato. Lo spot è la mediana dei prezzi del sottostante disponibili al cutoff fra le quote selezionate, filtrati per età. Il valore di settlement inserito manualmente non sostituisce uno spot mancante.
 
 La distribuzione Q corrisponde al fixing della chain. I livelli trasformati per un orizzonte diverso non entrano nel confronto. Per il fit sulla curva certificata si campionano fino a 17 strike della calibrazione, vicini a una griglia di ±2 deviazioni standard nello spazio del logaritmo del rapporto strike/forward. Ogni IV è ricavata dalla varianza totale del mark al suo strike.
 

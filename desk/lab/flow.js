@@ -232,6 +232,22 @@ function scores(samples){
   const width=1.96*Math.sqrt(Math.max(0,variance))/n;
   return {base,flow,delta,lo:delta-width,hi:delta+width};
 }
+// Affidabilità della probabilità di chiusura in cinque fasce prefissate.
+function calibration(predictions,key){
+  const n=predictions.length;
+  const bins=Array.from({length:5},(_,i)=>({lower:i/5,upper:(i+1)/5,n:0,expected:0,realized:0}));
+  for(const p of predictions){
+    const b=bins[Math.min(4,Math.floor(p[key]*5))];
+    b.n++;b.expected+=p[key];b.realized+=p.outcome;
+  }
+  let error=0;
+  for(const b of bins){
+    if(!b.n){b.expected=b.realized=null;continue}
+    error+=Math.abs(b.realized-b.expected);
+    b.expected/=b.n;b.realized/=b.n;
+  }
+  return {bins,meanAbsoluteGap:n?error/n:null};
+}
 function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
   if(!Number.isFinite(barrier) || barrier<=-1)fail('Distanza della barriera non valida.');
   if(!Number.isFinite(now))fail('Orologio di verifica non valido.');
@@ -242,6 +258,11 @@ function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
   let current=null, skipped=0;
   for(let i=trainMin;i<past.length+(target?1:0);i++){
     const row=i===past.length ? target : past[i];
+    if(target&&row!==target&&row.released>=target.time){
+      const reason='Esito non ancora disponibile al cutoff di replay.';
+      skipped++;excluded[reason]=(excluded[reason]||0)+1;
+      continue;
+    }
     const history=past.slice(0,i).filter(r=>r.released<row.time);
     const model=history.length<trainMin ? {error:'Esiti già pubblicati insufficienti.'} : fit(history,row);
     if(model.error){
@@ -269,6 +290,13 @@ function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
     loss.push([crps(history,order,model.base,row.terminal),crps(history,order,model.flow,row.terminal)]);
   }
   const test={n:loss.length,skipped,excluded,history:predictions,close:scores(close),touch:scores(touch),crps:scores(loss)};
+  test.coverage=test.n+skipped?test.n/(test.n+skipped):null;
+  test.calibration={base:calibration(predictions,'base'),flow:calibration(predictions,'flow')};
+  if(test.n>=testMin){
+    const gap=k=>(100*test.calibration[k].meanAbsoluteGap).toLocaleString('it-IT',{maximumFractionDigits:2});
+    warnings.push('Chiusura · scarto medio assoluto in 5 fasce di probabilità, storico '+gap('base')+' pp, flussi '+gap('flow')+' pp. Copertura del test '+(100*test.coverage).toFixed(0)+'%.');
+    if(test.crps.hi>=0)warnings.push('Il test sulla distribuzione dei rendimenti non conferma un vantaggio dei flussi al 95%.');
+  }
   if(skipped)warnings.push(skipped+' sedute escluse per supporto statistico o disponibilità degli esiti. Stesse sedute per entrambi i modelli.');
   if(test.n<testMin)warnings.push('Meno di 30 sedute fuori campione. Risultati descrittivi senza intervallo di confidenza.');
   if(!target)warnings.push('Solo storico. Per una stima aggiungi una riga finale con path e released_at vuoti.');

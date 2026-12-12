@@ -23,15 +23,15 @@ async function prepare(cfg,onDates){
   return {type:'models',params,barrier,market:{q,p,smile},meta,fit:cfg.fit,rv:bridge.rv(asof)};
 }
 
-function Benchmark(){
+export function Benchmark(){
   const [reference,setReference]=useState('P09');
   const metrics={closeUp:'Chiusura > 0',closePlus50bp:'Chiusura > +0,50%',touchPlus50bp:'Tocco +0,50%',touchMinus50bp:'Tocco −0,50%',crpsBp:'CRPS · pb'};
-  return <Panel title="Verifica storica · campione fisso" kicker="05">
+  return <Panel title="SPX · distribuzioni e tocchi dalle 09:45 ET" kicker="OOS">
     <p>{report.count} sedute comuni dal {report.first} al {report.last} · 09:45–16:00 ET · passo {report.stepMinutes} min · {num(report.n,0)} scenari per modello e seduta.</p>
     <Table caption="Risultati storici" cols={['Evento','P oraria','P09','Black','Heston','Rough']}
       rows={Object.entries(metrics).map(([m,name])=>[name,...['P_TIME','P09','black','heston','rough'].map(k=>num(report.metrics[m][k].score,m==='crpsBp'?3:5))])}/>
     <p>Brier per gli eventi e CRPS in punti base per la distribuzione. Valori più bassi indicano errori minori. I parametri sono fissi, con IV ATM e forward di ogni seduta. La tabella rimane invariata quando modifichi la simulazione.</p>
-    <details><summary>Differenza di errore e incertezza</summary>
+    <div className="ql-uncertainty">
       <label>Confronto con <select value={reference} onChange={e=>setReference(e.target.value)}>
         <option value="P09">P09 · archivio opzioni</option><option value="Black">Black · IV costante</option>
       </select></label>
@@ -40,18 +40,18 @@ function Benchmark(){
           const x=report.metrics[m]['vs'+reference][k];
           return num(x.delta,5)+' ['+num(x.lo,5)+' … '+num(x.hi,5)+']';
         })])}/>
-      <p>La varianza di Heston può toccare zero in {report.diagnostics.feller} sedute. In {report.diagnostics.hestonForward3SE} casi la media simulata si è discostata dal forward oltre tre errori standard. In {report.diagnostics.hestonCall3SE} caso lo stesso vale per il confronto tra call ATM simulata e prezzo di Fourier.</p>
+      <p>In {report.diagnostics.feller} sedute la varianza di Heston può toccare zero. In {report.diagnostics.hestonForward3SE} casi la media simulata si è discostata dal forward oltre tre errori standard. In {report.diagnostics.hestonCall3SE} caso lo stesso vale per il confronto tra call ATM simulata e prezzo di Fourier.</p>
       <p>Δ = errore del modello meno errore del riferimento. Se l’intervallo comprende zero, il campione non distingue chiaramente le prestazioni. Intervalli HAC a 5 ritardi, senza correzione per confronti multipli.</p>
       <p>Parametri del test · ρ −0,65 · κ 2 · θ = IV ATM² · ξ 0,45 · H 0,10 · η 1,4. P oraria usa tutte le sedute passate disponibili. P09 pesa lo storico alle 09:45 con i dati delle opzioni.</p>
       <button onClick={()=>save('SPX-verifica-storica.json',report)}>Esporta verifica</button>
-    </details>
+    </div>
   </Panel>;
 }
 
 function Diagnostics({result,useH}){
   const {fit,h,r,hurst,issue}=result;
   const s=h.stats, hp=h.params;
-  return <Panel title="Calibrazione e controlli numerici" kicker="04">
+  return <Panel title="Calibrazione e controlli numerici" kicker="IV">
     <Stats items={[
       ['IV Heston iniziale',pct(hp.sigma,2),'ρ '+num(hp.rho,3)+' · ξ '+num(hp.volvol,3)],
       ['RMSE smile',pct(fit?.rmse,3),fit?'Prima del fit '+pct(fit.initialRmse,3):'Parametri manuali'],
@@ -68,16 +68,31 @@ function Diagnostics({result,useH}){
   </Panel>;
 }
 
-export function Models({analysis,setAnalysis,busy,submit,setError}){
+export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,invalidateModels}){
+  const calibration=tool==='skewfit';
   const [cfg,configure]=useState(defaults),[dates,setDates]=useState([]);
   const run=options=>{
     setAnalysis(null);
     submit('Calcolo Q, P e scenari di volatilità…',()=>prepare(options,setDates),
-      (result,{meta})=>setAnalysis({...result,meta}));
+      (result,{meta})=>setAnalysis({...result,meta}),'models');
   };
   useEffect(()=>{
-    try{window.QLBridge.snapshot({allowSettlement:true});const next={...defaults,source:'desk'};configure(next);run(next)}
-    catch{run(defaults)}
+    const desk=window.Desk?.state;
+    if(desk?.parsed?.rows?.length){
+      const next={...defaults,source:'desk'};configure(next);
+      if(desk.result&&!desk.busy&&!desk.stale)run(next);
+      else window.QLBridge.ready().then(()=>setDates(window.QLBridge.dates())).catch(e=>setError(e.message));
+    }else run(defaults);
+    const invalidate=()=>{
+      invalidateModels();setError('');
+      setAnalysis(null);configure(c=>({...c,source:'desk',allowSettlement:false}));
+    };
+    document.getElementById('csvFile')?.addEventListener('change',invalidate);
+    document.getElementById('calculate')?.addEventListener('click',invalidate);
+    return ()=>{
+      document.getElementById('csvFile')?.removeEventListener('change',invalidate);
+      document.getElementById('calculate')?.removeEventListener('click',invalidate);
+    };
   },[]);
   const change=(key,value)=>{configure({...cfg,[key]:value});setAnalysis(null);setError('')};
   const field=(k,label,min,max,step)=><Field {...{label,min,max,step}} value={cfg[k]} onChange={v=>change(k,v)}/>;
@@ -97,11 +112,12 @@ export function Models({analysis,setAnalysis,busy,submit,setError}){
             {[512,1024,2048,4096,8192].map(n=><option key={n}>{n}</option>)}
           </select></label>
           {field('steps','Passi',4,180,1)}
-          <button className="ql-primary" type="submit">Simula</button>
+          <button className="ql-primary" type="submit">{calibration?'Calcola smile':'Simula'}</button>
+          <button type="button" onClick={()=>calibration?navigate('path','distributions'):navigate('market','skewfit')}>{calibration?'Distribuzioni Q/P →':'Skew e parametri →'}</button>
         </div>
         {cfg.source==='desk' && <label className="ql-check"><input type="checkbox" checked={cfg.allowSettlement}
           onChange={e=>change('allowSettlement',e.target.checked)}/>Se lo spot manca o è fuori finestra, usa il riferimento del Data Hub per uno scenario senza P</label>}
-        <details><summary>Parametri e calibrazione Heston</summary>
+        {calibration && <>
           <div className="ql-inputs">
             {field('rho','ρ · correlazione',-.98,.98)}
             {field('kappa','κ · ritorno alla media',.01,30)}
@@ -111,19 +127,21 @@ export function Models({analysis,setAnalysis,busy,submit,setError}){
             {field('seed','Seme',0,4294967295,1)}
           </div>
           <label className="ql-check"><input type="checkbox" checked={cfg.fit} onChange={e=>change('fit',e.target.checked)}/>Calibra Heston sullo smile della scadenza · ottimizza IV iniziale, ρ e ξ</label>
-        </details>
+        </>}
       </fieldset>
     </form>
     {s && <>
       <div className="ql-row"><strong>{s.source} · {s.asof.replace('T',' ')} → {s.target.replace('T',' ')} ET</strong>
         <button onClick={()=>save('SPX-scenari-'+s.expiry+'.json',analysis)}>Esporta scenari</button>
       </div>
+      {!calibration && <>
       <Stats items={[[s.referenceOnly?'Riferimento scenario':'SPX',num(s.spot),s.referenceOnly?'Data Hub · P sospesa':'Spot'],['Forward',num(s.forward),'A scadenza'],['IV ATM',pct(s.sigma,2),s.q?'Q · CVI verificato':'Q sospesa'],
         ['P · campione effettivo',num(s.p?.ess,1),s.p?'Fino al '+s.p.trainedThrough:'Non allineata']]}/>
       <Comparison data={analysis.comparison} spot={s.spot} start={s.asof} end={s.target}/>
       <p>{s.q && "Q usa 2.048 quantili per il grafico e la distribuzione CVI per la probabilità di chiusura. "}{s.p && "P usa le traiettorie storiche disponibili al cutoff. "} Heston e Rough sono scenari di pricing con ipotesi distinte sulla volatilità. La banda centrale vale per ogni istante separatamente.</p>
+      </>}
       <Notes items={[...s.warnings,...analysis.warnings]}/>
-      {s.context && (s.context.dealer||s.context.allocators.length>0) && <details>
+      {!calibration && s.context && (s.context.dealer||s.context.allocators.length>0) && <details>
         <summary>Posizionamento contemporaneo dal Data Hub</summary>
         <p>Le greche aggregate e i flussi pubblicati restano separati dalle quantità per contratto e dalle stime storiche giornaliere.</p>
         {s.context.dealer && <Table caption="Ladder" cols={['Strike','Gamma','Vanna','Charm']}
@@ -131,9 +149,9 @@ export function Models({analysis,setAnalysis,busy,submit,setError}){
         {s.context.allocators.length>0 && <Table caption="Flussi verificati" cols={['Fondo','Mercato','Fonte','Orizzonte','USD']}
           rows={s.context.allocators.map(r=>[r.group==='cta'?'CTA':'Vol control',r.scope,String(r.provider||'—'),String(r.horizon||r.term||'—'),num(r.value)])}/>}
       </details>}
-      <Diagnostics result={analysis} useH={h=>{const next={...cfg,hurst:+h.toFixed(5)};configure(next);run(next)}}/>
+      {calibration && <Diagnostics result={analysis} useH={h=>{const next={...cfg,hurst:+h.toFixed(5)};configure(next);run(next)}}/>}
     </>}
-    {!s&&!busy && <p>Seleziona la seduta e premi Simula. Per usare il Data Hub, carica la chain SPXW e calcola i livelli prima di aprire il laboratorio.</p>}
-    <Benchmark/>
+    {!s&&!busy && <p>Seleziona una seduta in archivio o calcola i livelli della chain nel Data Hub. Ricalcola dopo ogni modifica.</p>}
+
   </>;
 }

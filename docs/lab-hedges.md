@@ -2,7 +2,7 @@
 
 ## Perimetro e dati
 
-Il laboratorio riceve posizioni **con segno** e confronta due politiche di copertura sugli stessi percorsi simulati. Il portafoglio descrive una sola scadenza SPXW europea cash-settled. Tutte le righe condividono lo spot, il forward, l'orario iniziale e il tempo alla scadenza configurati nel simulatore. Verificare che coincidano con quelli delle posizioni. Con dati d'esempio anche il risultato è dimostrativo. Per simulare un dealer occorrono posizioni stimate dalla sua prospettiva. Open interest, volumi e file di greche aggregate da soli non identificano il relativo portafoglio.
+Hedge engine riceve posizioni **con segno** e confronta due politiche di copertura sugli stessi percorsi simulati. Il portafoglio descrive una sola scadenza SPXW europea cash-settled. Tutte le righe condividono lo spot, il forward, l'orario iniziale e il tempo alla scadenza configurati nel simulatore. Verificare che coincidano con quelli delle posizioni. Con dati d'esempio anche il risultato è dimostrativo. Per simulare un dealer occorrono posizioni stimate dalla sua prospettiva. Open interest, volumi e file di greche aggregate da soli non identificano il relativo portafoglio.
 
 Il CSV contiene quattro colonne. Si possono usare virgola, tabulazione o punto e virgola. Per la virgola decimale scegliere gli ultimi due separatori. Il modello seguente rappresenta uno straddle corto da un contratto per gamba.
 

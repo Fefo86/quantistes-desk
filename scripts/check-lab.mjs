@@ -28,14 +28,24 @@ try {
   const log = [];
   page.on('pageerror',err=>{log.push(err.message);console.error(err.message)});
   await page.goto(origin);
-  const lab=page.locator('#quant-lab');
+  const lab=page.locator('.qt-study');
+  async function visit(code,id){
+    await page.locator('.qx-go:enabled').waitFor();
+    await page.keyboard.press('Control+k');
+    await page.locator('#qx-command').fill(code);
+    await page.locator('#qx-command').press('Enter');
+    await page.locator('.qt-study[data-study="'+id+'"]').waitFor();
+    assert.equal(await page.locator('.qt-study').count(),1);
+    assert.equal(await page.locator('#quant-lab,.qx-lab-launch').count(),0);
+    await page.waitForURL(u=>u.hash.endsWith('/'+id));
+  }
   const button=(name)=>lab.getByRole('button',{name,exact:true});
   async function complete(){
     await lab.locator('.ql-progress').waitFor({state:'hidden',timeout:60000});
     if(await lab.locator('.ql-error').count())throw Error(await lab.locator('.ql-error').innerText());
   }
   async function capture(name) {
-    await lab.evaluate(el=>el.scrollTop=0);
+    await page.evaluate(()=>window.scrollTo(0,0));
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(170);
     if(captures){
@@ -45,8 +55,17 @@ try {
     const layout=await lab.evaluate(el=>[el.clientWidth,el.scrollWidth]);
     assert.ok(layout[1]<=layout[0]+1, name+' overflow '+layout);
   }
-  page.setDefaultTimeout(15000);
-  await page.getByRole('button',{name:'Quant Lab',exact:true}).click();
+  page.setDefaultTimeout(40000);
+  await page.waitForFunction(()=>window.QuantistesFlatDesk?.catalog().length);
+  await visit('VIX','regime');
+  const es=lab.getByRole('table',{name:'Copertura intervalli ES'});
+  await es.waitFor();
+  assert.ok((await es.innerText()).includes('89,44%'));
+  await lab.getByLabel('Campione ES').selectOption('full');
+  assert.ok((await es.innerText()).includes('89,71%'));
+  assert.ok(!await page.locator('#deskRegimeTable').isVisible());
+  await capture('regime');
+  await visit('DIST','distributions');
   await lab.getByText('Simula',{exact:true}).waitFor();
   await lab.locator('.ql-stats, .ql-error').first().waitFor();
   await complete();
@@ -69,12 +88,13 @@ try {
   const data=JSON.parse(readFileSync(await (await exported).path(),'utf8'));
   assert.ok(data.meta.q && data.meta.p.ess>200 && Math.abs(data.h.stats.fft-data.h.stats.referenceCall)<1e-5);
   assert.equal(data.comparison.rows[0].touch,null);
-  await lab.getByText('Parametri e calibrazione Heston',{exact:true}).click();
+  await visit('SKEW','skewfit');
   await lab.locator('input[type=checkbox]').first().check();
-  await button('Simula').click();
+  await button('Calcola smile').click();
   await complete();
   assert.ok(await lab.getByRole('slider',{name:'Volatilità implicita per strike'}).isVisible());
-  await lab.getByRole('button',{name:/Deep Hedging/}).click();
+  await capture('skewfit');
+  await visit('HEDGE','flow-hedge');
   await lab.getByLabel('Impatto (pb / 1.000)').fill('10');
   await button('Addestra e confronta').click();
   await complete();
@@ -87,7 +107,7 @@ try {
   await button('Addestra e confronta').click();
   await complete();
   assert.ok(await lab.getByRole('table',{name:'Greche per gamba'}).isVisible());
-  await lab.getByRole('button',{name:/P con flussi/}).click();
+  await visit('PFLOW','flow-paths');
   const csv=await page.evaluate(()=>{
     const F=window.QLFlow;
     const rows=F.parse(F.archiveTemplate(window.QLBridge.days().slice(0,181)));
@@ -107,13 +127,22 @@ try {
   await capture('flow');
   console.log('Solo segnali sintetici nel test di interfaccia');
   const tested=await lab.getByRole('table',{name:'Errori fuori campione'}).innerText();
+  assert.equal(await lab.getByRole('table',{name:/Calibrazione delle probabilità/}).locator('tbody tr').count(),5);
   assert.ok(tested.includes('Brier') && !tested.includes('NaN'));
   await page.setViewportSize({width:390,height:844});
   await capture('flow-mobile');
-  await lab.getByRole('button',{name:/Deep Hedging/}).click();
+  await visit('HEDGE','flow-hedge');
   await capture('hedge-mobile');
-  await page.keyboard.press('Escape');
-  await lab.waitFor({state:'hidden'});
+  await visit('HIST','history');
+  await lab.getByRole('table',{name:'Risultati storici'}).waitFor();
+  const paired=lab.getByRole('table',{name:'Errori appaiati P dinamica'});
+  assert.equal(await paired.locator('tbody tr').count(),3);
+  await lab.getByLabel('Evento P dinamica').selectOption('touch_down_0p25');
+  assert.equal(await paired.locator('tbody tr').count(),5);
+  await capture('history-mobile');
+  await page.goBack();
+  await page.locator('.qt-study[data-study="flow-hedge"]').waitFor();
+  await lab.getByRole('table',{name:'Greche per gamba'}).waitFor();
   await page.setViewportSize({width:1440,height:960});
   await page.getByRole('button',{name:'Dati e parametri'}).click();
   await page.locator('#csvFile').setInputFiles({name:'SPXW.csv',mimeType:'text/csv',buffer:Buffer.from(chainRaw)});
@@ -122,10 +151,11 @@ try {
   await page.locator('#calculate').click();
   await page.waitForFunction(()=>!window.Desk.state.busy && !!window.Desk.state.result,null,{timeout:90000});
   if(await page.locator('#q15SettingsClose').isVisible())await page.locator('#q15SettingsClose').click();
-  await page.getByRole('button',{name:'Quant Lab',exact:true}).click();
-  await lab.getByRole('button',{name:/Distribuzioni/}).click();
+  await page.waitForFunction(()=>window.QuantistesFlatDesk?.catalog().length);
+  await visit('DIST','distributions');
+
   await lab.getByRole('combobox',{name:'Sorgente'}).selectOption('desk');
-  await lab.getByLabel(/Calibra Heston/).uncheck();
+
   await button('Simula').click();
   // This real CSV contains an older underlying timestamp than its option quotes.
   await lab.locator('.ql-error').filter({hasText:'fuori finestra'}).waitFor();
@@ -136,5 +166,5 @@ try {
   await capture('datahub');
   assert.ok(await lab.locator('.ql-row strong').filter({hasText:/Data Hub · .*SPXW/}).first().isVisible());
   assert.deepEqual(log,[]);
-  console.log('Quant Lab verificato su archivio, book, flussi di prova e Data Hub');
+  console.log('Moduli integrati verificati su archivio, book, flussi di prova e Data Hub');
 }finally{await browser.close()}

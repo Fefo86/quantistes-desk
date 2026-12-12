@@ -1,0 +1,280 @@
+{
+  "inputSha256": "7da971c04373ff2c293c3ae7a176a663adb1ca4cf2aea69452ecefbcd64a1f14",
+  "rows": 60028,
+  "sessions": 156,
+  "uniqueIncrements": 60652,
+  "duplicateIncrements": 239488,
+  "calibration": {
+    "type": "empirical P (not Q->P)",
+    "forecast_horizon_minutes": 5,
+    "train_only_terciles": true,
+    "folds": [
+      {
+        "fold": 0,
+        "train_days": 55,
+        "test_days": 18,
+        "train_through": 20260624,
+        "first_test": 20260625,
+        "last_test": 20260721,
+        "vix_tercile_cutoffs": [
+          18.33,
+          21.49
+        ],
+        "oos_rows": 6930
+      },
+      {
+        "fold": 1,
+        "train_days": 73,
+        "test_days": 18,
+        "train_through": 20260721,
+        "first_test": 20260722,
+        "last_test": 20260814,
+        "vix_tercile_cutoffs": [
+          17.38,
+          19.6
+        ],
+        "oos_rows": 6928
+      },
+      {
+        "fold": 2,
+        "train_days": 91,
+        "test_days": 18,
+        "train_through": 20260814,
+        "first_test": 20260817,
+        "last_test": 20260910,
+        "vix_tercile_cutoffs": [
+          16.93,
+          19.13
+        ],
+        "oos_rows": 6930
+      },
+      {
+        "fold": 3,
+        "train_days": 109,
+        "test_days": 18,
+        "train_through": 20260910,
+        "first_test": 20260911,
+        "last_test": 20261006,
+        "vix_tercile_cutoffs": [
+          16.25,
+          18.75
+        ],
+        "oos_rows": 6930
+      },
+      {
+        "fold": 4,
+        "train_days": 127,
+        "test_days": 18,
+        "train_through": 20261006,
+        "first_test": 20261007,
+        "last_test": 20261030,
+        "vix_tercile_cutoffs": [
+          15.99,
+          18.4
+        ],
+        "oos_rows": 6927
+      },
+      {
+        "fold": 5,
+        "train_days": 145,
+        "test_days": 11,
+        "train_through": 20261030,
+        "first_test": 20261102,
+        "last_test": 20261116,
+        "vix_tercile_cutoffs": [
+          16.01,
+          18.29
+        ],
+        "oos_rows": 4235
+      }
+    ],
+    "oos_samples": 38880,
+    "oos_days": 101,
+    "score": {
+      "90pct_interval": {
+        "base": {
+          "coverage": 0.923199588477,
+          "mean_interval_width_ticks": 65.812011316872,
+          "mean_interval_score_ticks": 92.502854938272
+        },
+        "regime": {
+          "coverage": 0.897145061728,
+          "mean_interval_width_ticks": 56.512860082305,
+          "mean_interval_score_ticks": 87.31841563786
+        },
+        "interval_score_improvement_regime_vs_base": 5.184439300412,
+        "improvement_day_bootstrap_95CI": [
+          3.234463648065,
+          7.319076276557
+        ]
+      },
+      "80pct_interval": {
+        "base": {
+          "coverage": 0.835802469136,
+          "mean_interval_width_ticks": 45.386265432099,
+          "mean_interval_score_ticks": 70.767438271605
+        },
+        "regime": {
+          "coverage": 0.7954218107,
+          "mean_interval_width_ticks": 39.668287037037,
+          "mean_interval_score_ticks": 68.248276748971
+        },
+        "interval_score_improvement_regime_vs_base": 2.519161522634,
+        "improvement_day_bootstrap_95CI": [
+          1.577853552213,
+          3.500580662586
+        ]
+      },
+      "50pct_interval": {
+        "base": {
+          "coverage": 0.561033950617,
+          "mean_interval_width_ticks": 20.891100823045,
+          "mean_interval_score_ticks": 45.09799382716
+        },
+        "regime": {
+          "coverage": 0.505967078189,
+          "mean_interval_width_ticks": 18.48945473251,
+          "mean_interval_score_ticks": 44.649845679012
+        },
+        "interval_score_improvement_regime_vs_base": 0.448148148148,
+        "improvement_day_bootstrap_95CI": [
+          0.25392938081,
+          0.644106339205
+        ]
+      }
+    },
+    "touch": {
+      "up_8_ticks": {
+        "event_rate": 0.590972222222,
+        "base_brier": 0.243386905872,
+        "vix_regime_brier": 0.236951826439,
+        "brier_improvement": 0.006435079433
+      },
+      "down_8_ticks": {
+        "event_rate": 0.593544238683,
+        "base_brier": 0.242810990094,
+        "vix_regime_brier": 0.236462199996,
+        "brier_improvement": 0.006348790098
+      },
+      "up_16_ticks": {
+        "event_rate": 0.305787037037,
+        "base_brier": 0.214669725314,
+        "vix_regime_brier": 0.204774050695,
+        "brier_improvement": 0.009895674619
+      },
+      "down_16_ticks": {
+        "event_rate": 0.312551440329,
+        "base_brier": 0.21773329678,
+        "vix_regime_brier": 0.207611587726,
+        "brier_improvement": 0.010121709054
+      },
+      "up_32_ticks": {
+        "event_rate": 0.087602880658,
+        "base_brier": 0.080852002907,
+        "vix_regime_brier": 0.076941234229,
+        "brier_improvement": 0.003910768679
+      },
+      "down_32_ticks": {
+        "event_rate": 0.093621399177,
+        "base_brier": 0.085968319445,
+        "vix_regime_brier": 0.082112915456,
+        "brier_improvement": 0.003855403989
+      }
+    }
+  },
+  "disjoint": {
+    "oos_samples": 7775,
+    "oos_days": 101,
+    "score": {
+      "90pct_interval": {
+        "base": {
+          "coverage": 0.920900321543,
+          "mean_interval_width_ticks": 65.811961414791,
+          "mean_interval_score_ticks": 92.348295819936
+        },
+        "regime": {
+          "coverage": 0.894405144695,
+          "mean_interval_width_ticks": 56.513054662379,
+          "mean_interval_score_ticks": 87.648745980707
+        },
+        "interval_score_improvement_regime_vs_base": 4.699549839228,
+        "improvement_day_bootstrap_95CI": [
+          2.884317065114,
+          6.611042131114
+        ]
+      },
+      "80pct_interval": {
+        "base": {
+          "coverage": 0.830353697749,
+          "mean_interval_width_ticks": 45.386237942122,
+          "mean_interval_score_ticks": 71.170160771704
+        },
+        "regime": {
+          "coverage": 0.789067524116,
+          "mean_interval_width_ticks": 39.669324758842,
+          "mean_interval_score_ticks": 68.950353697749
+        },
+        "interval_score_improvement_regime_vs_base": 2.219807073955,
+        "improvement_day_bootstrap_95CI": [
+          1.326420173624,
+          3.12708079533
+        ]
+      },
+      "50pct_interval": {
+        "base": {
+          "coverage": 0.548295819936,
+          "mean_interval_width_ticks": 20.891061093248,
+          "mean_interval_score_ticks": 45.666366559486
+        },
+        "regime": {
+          "coverage": 0.495819935691,
+          "mean_interval_width_ticks": 18.490418006431,
+          "mean_interval_score_ticks": 45.286045016077
+        },
+        "interval_score_improvement_regime_vs_base": 0.380321543408,
+        "improvement_day_bootstrap_95CI": [
+          0.180796102924,
+          0.582257234727
+        ]
+      }
+    },
+    "touch": {
+      "up_8_ticks": {
+        "event_rate": 0.588681672026,
+        "base_brier": 0.24405832392,
+        "vix_regime_brier": 0.237239791083,
+        "brier_improvement": 0.006818532837
+      },
+      "down_8_ticks": {
+        "event_rate": 0.596784565916,
+        "base_brier": 0.242176702591,
+        "vix_regime_brier": 0.236135541686,
+        "brier_improvement": 0.006041160905
+      },
+      "up_16_ticks": {
+        "event_rate": 0.312411575563,
+        "base_brier": 0.216881917187,
+        "vix_regime_brier": 0.206867271718,
+        "brier_improvement": 0.01001464547
+      },
+      "down_16_ticks": {
+        "event_rate": 0.31498392283,
+        "base_brier": 0.21841161769,
+        "vix_regime_brier": 0.208206166538,
+        "brier_improvement": 0.010205451152
+      },
+      "up_32_ticks": {
+        "event_rate": 0.089903536977,
+        "base_brier": 0.08272959962,
+        "vix_regime_brier": 0.078452782369,
+        "brier_improvement": 0.004276817251
+      },
+      "down_32_ticks": {
+        "event_rate": 0.094405144695,
+        "base_brier": 0.086443518696,
+        "vix_regime_brier": 0.082947126186,
+        "brier_improvement": 0.00349639251
+      }
+    }
+  }
+}

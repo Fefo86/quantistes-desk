@@ -7,7 +7,7 @@ export function Navigation({ active, ready, navigate }) {
       title={section.title + ' · Alt+Maiusc+' + (index + 1)}
       aria-keyshortcuts={'Alt+Shift+' + (index + 1)} disabled={!ready}
       onClick={() => navigate(section.id)}>
-      <span className="qx-key" aria-hidden="true">{index + 1}</span>
+      <span className="qx-key" aria-hidden="true">{index + 1})</span>
       <span>{section.title}</span>
     </button>)}
   </nav>;

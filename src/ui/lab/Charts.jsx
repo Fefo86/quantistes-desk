@@ -176,7 +176,7 @@ function Chart({ series = [], x, xFormat, yFormat, reference, label, density = f
       onPointerDown={point} onPointerMove={point} onPointerCancel={() => setCursor(null)}
       onPointerLeave={e => { if (e.pointerType === 'mouse') setCursor(null); }} onKeyDown={keyboard}>
       {!data ? <div className="qlc-empty">Dati insufficienti per il grafico</div> :
-        <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" style={{ fontSize: font }}>
+        <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" tabIndex={-1} style={{ fontSize: font }}>
           <g className="qlc-grid">
             {yTicks.map(t => <line key={t.v} x1={left} x2={right} y1={Y(t.v)} y2={Y(t.v)} stroke={t.v === 0 ? '#44494c' : undefined}/>)}
             {xTicks.map(t => <line key={t.px} x1={t.px} x2={t.px} y1={top} y2={bottom}/>)}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { functions } from './tools';
 import { sections } from './sections';
 
 function normalize(value) {
@@ -9,14 +10,13 @@ function commands(value) {
   const query = normalize(value);
   if (!query) return [];
   const stages = sections.map(({ id, title, code }) => ({ stage: id, label: title, code }));
-  stages.push({stage:"lab",label:"Quant Lab · Heston, Rough Volatility, Deep Hedging, P flussi",code:"LAB"});
   const tools = (window.QuantistesFlatDesk?.catalog() || []).map(item => ({
-    stage: item.stage, tool: item.id, label: item.name, code: item.id
+    stage: item.stage, tool: item.id, label: functions[item.id]?.[1] || item.name, code: functions[item.id]?.[0] || item.id, aliases: [item.name,item.id,...(functions[item.id]?.[2]||"").split(" ")]
   }));
   return [...stages, ...tools].map(item => {
-    const fields = [normalize(item.code), normalize(item.label), ...(!item.tool ? [item.stage] : [])];
-    const score = fields.some(f => f === query) ? 3 : fields.some(f => f.startsWith(query)) ? 2
-      : fields.some(f => f.includes(query)) ? 1 : 0;
+    const fields = [normalize(item.code), normalize(item.label), ...(!item.tool ? [item.stage] : item.aliases.map(normalize))];
+    const score = item.tool && fields[0]===query ? 4 : fields.some(f => f === query) ? 3 : fields.some(f => f.startsWith(query)) ? 2
+      : query.split(/\s+/).every(token=>fields.some(f=>f.includes(token))) ? 1 : 0;
     return { ...item, score };
   }).filter(item => item.score).sort((a,b) => b.score - a.score);
 }
@@ -64,7 +64,7 @@ export function CommandLine({ ready, navigate }) {
     }}>
     <span className="qx-prompt" aria-hidden="true">›</span>
     <input ref={field} value={query} className="qx-field" id="qx-command" type="text" role="combobox"
-      autoComplete="off" spellCheck="false" placeholder="Cerca strumento o digita un comando"
+      autoComplete="off" spellCheck="false" placeholder="Funzione o comando"
       aria-label="Cerca uno strumento o un comando" aria-autocomplete="list" aria-expanded={Boolean(expanded)}
       aria-controls="qx-command-list" aria-activedescendant={expanded && matches.length ? 'qx-result-' + current : undefined}
       onFocus={() => setOpen(true)} onKeyDown={keyboard}
@@ -75,7 +75,7 @@ export function CommandLine({ ready, navigate }) {
       <ul id="qx-command-list" role="listbox" aria-label="Strumenti corrispondenti">
         {matches.map((item, i) => <li id={'qx-result-' + i} role="option" aria-selected={i === current}
           key={item.stage + '/' + (item.tool || '')} onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
-          <b>{item.label}</b><span>{item.tool ? sections.find(s => s.id === item.stage).title : item.code}</span>
+          <b><em>{item.code}</em> {item.label}</b><span>{item.tool ? sections.find(s => s.id === item.stage).title : item.code}</span>
         </li>)}
       </ul>
     </div>

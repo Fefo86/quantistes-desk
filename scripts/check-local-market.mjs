@@ -1,3 +1,4 @@
+import { auditedSource } from './runtime-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -12,7 +13,7 @@ for (const n of nodes) {
   if (n.kind !== 'js') continue;
   const p = 'desk/' + n.path;
   const original = source(p);
-  const local = localMarketSource(p,original);
+  const local = localMarketSource(p,auditedSource(n.path,original));
   new vm.Script(local,{filename:p});
   scripts.set(p,local);
 }

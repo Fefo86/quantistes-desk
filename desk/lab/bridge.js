@@ -186,7 +186,8 @@ function snapshot({allowSettlement=false}={}){
     fail('Calcola i livelli con una chain SPXW e un mark CVI valido nel Data Hub.');
   const rows=Q.selectSnapshot(state.parsed.rows,r.cfg).rows;
   const t=Q.nyEpoch(r.cfg.asof);
-  const spot=Q.median(rows.filter(x=>positive(x.spot)&&x.time&&t-Q.nyEpoch(x.spotTime||x.time)<=r.cfg.maxAge*1000)
+  const fresh=time=>{const age=t-Q.nyEpoch(time);return age>=0&&age<=r.cfg.maxAge*1000;};
+  const spot=Q.median(rows.filter(x=>positive(x.spot)&&!x.spotDate&&fresh(x.time)&&fresh(x.spotTime||x.time))
     .map(x=>x.spot));
   if(!positive(spot)){
     if(!allowSettlement||!positive(r.cfg.settlement))

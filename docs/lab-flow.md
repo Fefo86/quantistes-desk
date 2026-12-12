@@ -1,6 +1,6 @@
 # P condizionata ai flussi su SPX
 
-Il laboratorio confronta due distribuzioni empiriche sulle stesse sedute SPX. La prima attribuisce lo stesso peso a ciascun percorso disponibile. La seconda aumenta il peso dei percorsi con segnali di flusso simili a quelli conosciuti al momento della previsione. Il confronto isola il contributo dei tre segnali rispetto alla frequenza storica per orario. La P dinamica originale del desk e la distribuzione Q rimangono invariate.
+Flow paths confronta due distribuzioni empiriche sulle stesse sedute SPX. La prima attribuisce lo stesso peso a ciascun percorso disponibile. La seconda aumenta il peso dei percorsi con segnali di flusso simili a quelli conosciuti al momento della previsione. Il confronto isola il contributo dei tre segnali rispetto alla frequenza storica per orario. La P dinamica originale del desk e la distribuzione Q rimangono invariate.
 
 Il calcolo avviene localmente e richiede un archivio storico dei segnali. Il file dei prezzi incorporato contiene le barre SPX. L'esempio dealer del desk contiene giornate diverse riallineate per una dimostrazione e viene escluso. Per misurare la capacità predittiva servono stime contemporanee documentate dei tre flussi e prezzi successivi della stessa seduta.
 
