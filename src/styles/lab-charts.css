@@ -54,3 +54,121 @@
   .qt-study .qlc-legend { gap: .23rem .6rem; padding-inline: .1rem; font-size: .73rem; }
   .qt-study .qlc-tooltip { display: none; }
 }
+
+/* These controls also run inside the legacy terminal's command and table styles. */
+.qt-study .qlc-region { min-width: 0; width: 100%; }
+.qt-study .qlc-reference, .qt-study .qlc-refval {color: var(--gold, #ffdb57)}
+.qt-study .qlc-refval {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  font-variant-numeric: tabular-nums;
+}
+.qt-study .qlc-refval::before { content: ''; width: 1.12rem; border-top: 2px dashed currentColor; }
+.qt-study .qlc-tools, .qt-study .qlc-switches, .qt-study .qlc-pan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem .55rem;
+}
+.qt-study .qlc-switches { gap: 1px; margin-inline-start: auto; }
+.qt-study .qlc-tools { border-top: 1px solid #282b31; padding-top: .32rem; font-size: .75rem; }
+.qt-study .qlc-pan { margin-top: .35rem; font-size: .74rem; }
+html.quantistes body.q13-on #q13App .qt-study .qlc-pan input[type=range] {
+  flex: 1 1 3rem;
+  min-width: 3rem;
+  min-height: 1.2rem !important;
+  padding: 0 !important;
+  accent-color: var(--cyan) !important;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure .qlc-legend {
+  gap: .15rem .65rem;
+  padding: .18rem 0 .4rem;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure button {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font: inherit !important;
+  padding: .13rem .43rem !important;
+  background: #101214 !important;
+  border: 1px solid #35383d !important;
+  border-radius: 0 !important;
+  color: #d3dae0 !important;
+  line-height: 1.3 !important;
+  min-width: 1.7rem;
+  min-height: 1.5rem !important;
+  box-shadow: none !important;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure button.qlc-key {
+  padding: .09rem .18rem !important;
+  display: inline-flex !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure button.qlc-key[aria-pressed=false] {
+  opacity: .63;
+  text-decoration: line-through;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure button:disabled {
+  opacity: .65 !important;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--qlc-color, var(--amber)) !important;
+  color: white !important;
+  background: #1c2226 !important;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-figure .qlc-key strong {
+  color: var(--qlc-color) !important;
+  font: inherit !important;
+  font-weight: 600 !important;
+}
+html.quantistes body.q13-on #q13App .qt-study .qlc-region .qlc-focus:not([open]) { display: none !important; }
+html.quantistes body.q13-on #q13App .qt-study .qlc-region .qlc-focus[open] {
+  box-sizing: border-box;
+  width: 96vw;
+  max-width: 96vw;
+  height: 94dvh;
+  max-height: 94dvh;
+  padding: .7rem;
+  border: 1px solid #545b65 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  font-family: var(--terminal-mono);
+  color: var(--ink);
+  overflow: auto;
+  margin: auto;
+  display: flex !important;
+  flex-direction: column;
+  overscroll-behavior: contain;
+}
+.qt-study .qlc-focus::backdrop {background: rgb(0 0 0 / .84)}
+.qt-study .qlc-focus-title { color: var(--cyan); font-size: .96rem; font-weight: 600; margin-bottom: .35rem; }
+.qt-study .qlc-focus .qlc-figure {display: flex; flex-direction: column; flex: 1; min-height: 0;}
+.qt-study .qlc-focus .qlc-surface { flex: 1 0 205px; height: auto; }
+.qt-study .qlc-surface svg { width: 100% !important; height: 100% !important; max-height: none !important; }
+.qt-study .qlc-tooltip { max-height: calc(100% - 1.3rem); overflow: hidden; }
+.qt-study .qlc-tooltip > strong { color: var(--cyan); }
+@container qlc (max-width: 470px) {
+  html.quantistes body.q13-on #q13App .qt-study .qlc-figure .qlc-legend {
+    font-size: .74rem !important; gap: .2rem .36rem;
+  }
+  .qt-study .qlc-tools {font-size: .72rem}
+}
+@media (pointer:coarse) {
+  html.quantistes body.q13-on #q13App .qt-study .qlc-figure button {min-height: 2rem !important; min-width: 2rem}
+}
+@media (min-width: 2300px) {
+  .qt-study .qlc-figure .qlc-surface {height: clamp(330px, 26vh, 550px)}
+}
+.qt-study .qlc-compact {display:none}
+@container qlc (max-width: 470px) {
+  .qt-study .qlc-compact:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .3rem;
+    color: var(--muted);
+    padding-block: .2rem;
+    font-size: .73rem;
+  }
+}

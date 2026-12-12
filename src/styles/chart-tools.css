@@ -1,0 +1,37 @@
+/* One chart inspector, shared by canvases, Plotly and inline vectors. */
+html.quantistes body #deskChartActions{z-index:904;white-space:nowrap}
+html.quantistes body #deskChartActions button[hidden]{display:none!important}
+html.quantistes body #deskChartActions button[data-qt-read][aria-pressed=true]{
+  color:var(--chart-cyan)!important;background:#0b2835!important;border-color:var(--chart-cyan)!important
+}
+html.quantistes body #deskChartActions button:focus-visible{
+  outline:2px solid var(--chart-cyan)!important;outline-offset:-2px
+}
+html.quantistes .qt-chart-lens{
+  position:fixed;z-index:898;pointer-events:none;overflow:hidden;contain:strict;
+  color:var(--chart-ink);font:500 .78rem/1.35 var(--chart-type);font-variant-numeric:tabular-nums
+}
+html.quantistes .qt-chart-lens[data-guides=on]::before,
+html.quantistes .qt-chart-lens[data-guides=on]::after{
+  content:"";position:absolute;opacity:.9;inset:0 auto auto 0
+}
+html.quantistes .qt-chart-lens[data-guides=on]::before{
+  width:100%;top:var(--probe-y);border-top:1px dashed var(--chart-cyan)
+}
+html.quantistes .qt-chart-lens[data-guides=on]::after{
+  height:100%;left:var(--probe-x);border-left:1px dashed var(--chart-amber)
+}
+html.quantistes .qt-chart-lens span:not(:empty){
+  position:absolute;z-index:1;max-width:min(26rem,85%);background:rgb(8 10 12 / .96);
+  border:1px solid var(--chart-rule);border-left:2px solid var(--chart-cyan);
+  color:var(--chart-ink);white-space:pre-wrap;overflow-wrap:anywhere;padding:.35rem .55rem
+}
+/* Empty/idle canvases have no inline CSS size until their first draw. */
+html.quantistes #q13App :is(.dx-chartbox,.op-canvas-wrap,.fa-chartwrap) canvas[height]:not([style*="height"]){
+  height:attr(height px, 320px);
+}
+html.quantistes #q13App .qp-chartbox .qp-overlay:not([style*="height"]){height:100%}
+html.quantistes #q13App .q13-view.on .js-plotly-plot .modebar-btn[data-title="Download plot as a PNG"]{display:none!important}
+html.quantistes #q13App .q13-view.on .js-plotly-plot .xtick text,
+html.quantistes #q13App .q13-view.on .js-plotly-plot .ytick text{font-variant-numeric:tabular-nums}
+html.quantistes .js-plotly-plot[data-qt-mira] .spikeline{display:none!important}

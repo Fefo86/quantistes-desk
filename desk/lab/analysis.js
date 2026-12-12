@@ -37,7 +37,7 @@ function summarize({key,paths,weights,highs,lows,terminal,spot,exact},barrier) {
     const values=new Float64Array(count), hit=new Uint8Array(count);
     touch=0;
     let last=-1;
-    const points=Math.min(100,steps);
+    const points=steps;
     for(let k=0;k<=points;k++){
       const step=Math.round(k*steps/points);
       for(let i=0;i<count;i++){
@@ -63,6 +63,11 @@ function compare(items,barrier) {
   for(const row of rows){
     row.hist=Array(61).fill(0);
     row.end.forEach((v,i)=>{row.hist[Math.max(0,Math.min(60,Math.round(v/dx)+30))]+=row.w[i];});
+    // Retain the terminal marginal only, so PFLOW and DIST can use identical
+    // bin edges and evaluate an actual option payoff without resampling paths.
+    if(['p','base','flow'].includes(row.key)){
+      row.sample={returns:Array.from(row.end),weights:Array.from(row.w)};
+    }
     delete row.end; delete row.w;
   }
   return {rows,bins,barrier};

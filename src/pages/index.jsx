@@ -1,4 +1,6 @@
+import {installChartTools} from '../../scripts/chart-tools.mjs';
 import {installChartReadouts} from '../../scripts/enhance-charts.mjs';
+import {jumpHeading} from '../ui/shortcuts';
 import {installRoutes} from '../ui/tools';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
@@ -27,6 +29,7 @@ export default function InstitutionalDesk() {
   }, [view.ready]);
   useEffect(() => view.ready ? installRoutes() : undefined,[view.ready]);
   useEffect(() => installChartReadouts(),[]);
+  useEffect(() => view.ready ? installChartTools() : undefined,[view.ready]);
   useEffect(() => installDeskCopy(), []);
   useEffect(() => {
     const consoleBar = document.querySelector('.qx-console');
@@ -40,10 +43,20 @@ export default function InstitutionalDesk() {
     observer.observe(consoleBar);
     return () => observer.disconnect();
   }, []);
-  function navigate(stage, tool) {
+  function navigate(stage, tool, selector) {
     window.QuantistesFlatDesk?.go(stage, tool);
     window.scrollTo({top:0,behavior:'instant'});
-    requestAnimationFrame(() => document.getElementById('desk-intestazione')?.focus({preventScroll:true}));
+    const start=performance.now();
+    function focusPage(){
+      if(tool && window.QuantistesFlatDesk?.state()?.tool!==tool)return;
+      if(selector){
+        const heading=document.querySelector(selector);
+        if(heading?.getClientRects().length){jumpHeading(heading);return}
+        if(performance.now()-start<1800){requestAnimationFrame(focusPage);return}
+      }
+      document.getElementById('desk-intestazione')?.focus({preventScroll:true});
+    }
+    requestAnimationFrame(focusPage);
   }
   return <>
     <Head><title>Quantistes | Institutional Desk</title><meta name="description" content="Terminale Quantistes per Scoreboard ES, volatilità, dealer flow, probabilità fisica, ricerca, report e scalping."/></Head>

@@ -55,7 +55,7 @@ try {
           studies:panel.querySelectorAll('.qt-study').length};
       },[stage,id]);
       assert.ok(info.height>80 && info.overflow<=1 && info.heading.length>0, JSON.stringify({width,...info}));
-      assert.equal(info.studies,Number(['regime','flow-hedge','flow-paths','skewfit','distributions','history'].includes(id)),id);
+      assert.equal(info.studies,Number(['regime','dynamic-p','signed','surface','flow-hedge','flow-paths','skewfit','distributions','history'].includes(id)),id);
     }
     console.log(catalog.length+' viste verificate a '+width+' px');
   }

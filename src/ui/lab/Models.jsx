@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Comparison, Stats, Panel, Table, Notes, Field, num, pct, save } from './Common';
+import { matchedComparison, flowAlignment } from './marginals.mjs';
+import { Payoff } from './Payoff';
 import { Lines } from './Charts';
 import report from './benchmark.json';
 
@@ -17,8 +19,11 @@ async function prepare(cfg,onDates){
   for(const key of ['n','steps','seed','rho','kappa','volvol','hurst','eta'])params[key]=Number(cfg[key]);
   const q=s.q?{terminal:Float64Array.from({length:2048},(_,i)=>s.q.quantile((i+.5)/2048)/spot-1),
     exact:s.q.survival(spot*(1+barrier))}:null;
+  const width=Math.min(.95,Math.max(.0005,3.2*sigma*Math.sqrt(T)));
+  const x=Array.from({length:161},(_,i)=>(i-80)*width/80);
+  const curve=s.q?{x,q:x.map(v=>s.q.survival(spot*(1+v)))}:null;
   const p=s.p;
-  const meta={asof,source,target,discount,expiry,spot,forward,sigma,T,warnings,referenceOnly:s.referenceOnly,context:s.context,
+  const meta={asof,source,target,discount,expiry,spot,forward,sigma,T,warnings,referenceOnly:s.referenceOnly,context:s.context,curve,quotes:s.quotes,demo:s.demo,
     p:p&&{kind:p.kind,ess:p.ess,trainedThrough:p.trainedThrough},q:!!q};
   return {type:'models',params,barrier,market:{q,p,smile},meta,fit:cfg.fit,rv:bridge.rv(asof)};
 }
@@ -68,7 +73,7 @@ function Diagnostics({result,useH}){
   </Panel>;
 }
 
-export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,invalidateModels}){
+export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,invalidateModels,flowResult,request,setRequest}){
   const calibration=tool==='skewfit';
   const [cfg,configure]=useState(defaults),[dates,setDates]=useState([]);
   const run=options=>{
@@ -78,11 +83,11 @@ export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,
   };
   useEffect(()=>{
     const desk=window.Desk?.state;
-    if(desk?.parsed?.rows?.length){
+    if(!request && desk?.parsed?.rows?.length){
       const next={...defaults,source:'desk'};configure(next);
       if(desk.result&&!desk.busy&&!desk.stale)run(next);
       else window.QLBridge.ready().then(()=>setDates(window.QLBridge.dates())).catch(e=>setError(e.message));
-    }else run(defaults);
+    }else if(!request)run(defaults);
     const invalidate=()=>{
       invalidateModels();setError('');
       setAnalysis(null);configure(c=>({...c,source:'desk',allowSettlement:false}));
@@ -94,9 +99,37 @@ export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,
       document.getElementById('calculate')?.removeEventListener('click',invalidate);
     };
   },[]);
+  // The native desk disables its audit on edits, including programmatic
+  // changes to the fixing, settlement and fit. Retire only derived snapshots.
+  useEffect(()=>{
+    if(cfg.source!=='desk'||!analysis)return;
+    const state=window.Desk?.state;
+    const audit=document.getElementById('downloadAudit');
+    const sync=()=>{
+      if(!state?.result || state.stale || state.busy){
+        invalidateModels();setAnalysis(null);
+      }
+    };
+    sync();
+    if(!audit)return;
+    const observer=new MutationObserver(sync);
+    observer.observe(audit,{attributes:true,attributeFilter:['disabled']});
+    return ()=>observer.disconnect();
+  },[analysis,cfg.source]);
+  useEffect(()=>{
+    if(!request||tool!=='distributions')return;
+    setRequest(null);
+    const next={...cfg,date:request.current.date,source:'historical',allowSettlement:false,distance:+(request.barrier*100).toFixed(9)};
+    configure(next);run(next);
+  },[request,tool]);
+  const data=useMemo(()=>matchedComparison(analysis,flowResult),[analysis,flowResult]);
+  const mismatch=flowAlignment(analysis,flowResult);
+  const value=key=>data?.rows.find(r=>r.key===key)?.close;
+  const gap=(a,b)=>a==null||b==null?'—':(a>b?'+':'')+num((a-b)*100,2)+' pp';
   const change=(key,value)=>{configure({...cfg,[key]:value});setAnalysis(null);setError('')};
   const field=(k,label,min,max,step)=><Field {...{label,min,max,step}} value={cfg[k]} onChange={v=>change(k,v)}/>;
   const s=analysis?.meta;
+
   return <>
     <form onSubmit={e=>{e.preventDefault();run(cfg)}}>
       <fieldset disabled={!!busy}>
@@ -132,15 +165,29 @@ export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,
     </form>
     {s && <>
       <div className="ql-row"><strong>{s.source} · {s.asof.replace('T',' ')} → {s.target.replace('T',' ')} ET</strong>
-        <button onClick={()=>save('SPX-scenari-'+s.expiry+'.json',analysis)}>Esporta scenari</button>
+        <button onClick={()=>save('SPX-scenari-'+s.expiry+'.json',{...analysis,comparison:data})}>Esporta scenari</button>
       </div>
       {!calibration && <>
       <Stats items={[[s.referenceOnly?'Riferimento scenario':'SPX',num(s.spot),s.referenceOnly?'Data Hub · P sospesa':'Spot'],['Forward',num(s.forward),'A scadenza'],['IV ATM',pct(s.sigma,2),s.q?'Q · CVI verificato':'Q sospesa'],
         ['P · campione effettivo',num(s.p?.ess,1),s.p?'Fino al '+s.p.trainedThrough:'Non allineata']]}/>
-      <Comparison data={analysis.comparison} spot={s.spot} start={s.asof} end={s.target}/>
+      <div className="qt-condition">
+        <strong>Chiusura &gt; {num(s.spot*(1+data.barrier))}</strong>
+        <span>Q <b>{pct(value('q'),2)}</b></span>
+        <span>P <b>{pct(value('p'),2)}</b></span>
+        <span>P − Q <b>{gap(value('p'),value('q'))}</b></span>
+        {data.conditioning && <>
+          <span>P flussi <b>{pct(value('flow'),2)}</b></span>
+          <span>Flussi − Q <b>{gap(value('flow'),value('q'))}</b></span>
+          <span>Flussi − base CSV <b>{gap(value('flow'),data.baseline?.close)}</b></span>
+        </>}
+        <button onClick={()=>navigate('dealer','flow-paths')}>{data.conditioning?'PFLOW · verifica':flowResult?'PFLOW · '+mismatch:'＋ Importa flussi'} →</button>
+      </div>
+      {data.conditioning && <p>{data.conditioning.stale?'Flussi storici':'Flussi al cutoff'} · {num(data.conditioning.ess,1)} analoghi effettivi. Per isolare l’effetto dei flussi, confronta con la base sulle stesse sedute del CSV. {data.conditioning.format==='close'&&'Il CSV misura i tocchi sulle sole chiusure di barra.'}</p>}
+      <Comparison data={data} spot={s.spot} start={s.asof} end={s.target}/>
       <p>{s.q && "Q usa 2.048 quantili per il grafico e la distribuzione CVI per la probabilità di chiusura. "}{s.p && "P usa le traiettorie storiche disponibili al cutoff. "} Heston e Rough sono scenari di pricing con ipotesi distinte sulla volatilità. La banda centrale vale per ogni istante separatamente.</p>
       </>}
       <Notes items={[...s.warnings,...analysis.warnings]}/>
+      {!calibration && <Payoff data={data} meta={s}/>}
       {!calibration && s.context && (s.context.dealer||s.context.allocators.length>0) && <details>
         <summary>Posizionamento contemporaneo dal Data Hub</summary>
         <p>Le greche aggregate e i flussi pubblicati restano separati dalle quantità per contratto e dalle stime storiche giornaliere.</p>
@@ -151,7 +198,8 @@ export function Models({analysis,setAnalysis,busy,submit,setError,tool,navigate,
       </details>}
       {calibration && <Diagnostics result={analysis} useH={h=>{const next={...cfg,hurst:+h.toFixed(5)};configure(next);run(next)}}/>}
     </>}
-    {!s&&!busy && <p>Seleziona una seduta in archivio o calcola i livelli della chain nel Data Hub. Ricalcola dopo ogni modifica.</p>}
+    {!s&&!busy && <div className="ql-row"><span>Seleziona una seduta in archivio o calcola i livelli della chain nel Data Hub. Ricalcola dopo ogni modifica.</span>
+      {cfg.source==='desk'&&<button type="button" onClick={()=>window.Quantistes15?.settings()}>Apri Data Hub →</button>}</div>}
 
   </>;
 }

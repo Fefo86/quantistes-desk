@@ -77,7 +77,7 @@ const worker = asset('quant-lab-worker', 'js', ['vol','hedges','flow','analysis'
 const bridge = asset('quant-lab-data', 'js', ['bridge','flow','hedges'].map(labFile).join('\n;\n'));
 layout.push('<script id="ql-bridge" data-worker="' + worker + '" src="' + bridge + '"></script>');
 const originalCss = asset('workspaces', 'css', terminalMaterials(sheets.join('\n')));
-const uiFiles = ['tokens.css','chrome.css','workspace.css','mobile.css','terminal-charts.css','lab.css','lab-charts.css','terminal.css'];
+const uiFiles = ['tokens.css','chrome.css','workspace.css','mobile.css','terminal-charts.css','lab.css','lab-charts.css','terminal.css','chart-tools.css','usability.css'];
 const theme = asset('institutional','css',uiFiles.map(file => fs.readFileSync(path.join(root, 'src/styles',file),'utf8')).join('\n') + localMarketStyles);
 const fontDir = path.join(root, 'public/ui-fonts');
 fs.rmSync(fontDir,{recursive:true,force:true});

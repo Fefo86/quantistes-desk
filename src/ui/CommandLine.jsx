@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { screenIndex, shortcuts, jumpHeading } from './shortcuts';
 import { functions } from './tools';
 import { sections } from './sections';
 
@@ -21,18 +22,32 @@ function commands(value) {
   }).filter(item => item.score).sort((a,b) => b.score - a.score);
 }
 
-export function CommandLine({ ready, navigate }) {
+export function CommandLine({ ready, navigate, currentTool, stars, recents, openIndex }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(0);
   const field = useRef(null);
-  const matches = ready && query.trim() ? commands(query) : [];
-  const expanded = open && Boolean(query.trim());
+  const [anchors,setAnchors]=useState([]);
+  const within=query.trim().startsWith('#');
+  const expanded=open && ready;
+  const matches=!expanded?[]:within?anchors.filter(item=>normalize(item.label+' '+item.code).includes(normalize(query.trim().slice(1)))):
+    query.trim()?commands(query):shortcuts(currentTool,stars,recents);
+  if(expanded && !within && (!query.trim() || !matches.length)) {
+    matches.push({legacy:true,code:'⌕',label:'Cerca fra tutti i controlli',group:'Ricerca estesa'});
+  }
+  useEffect(()=>{
+    openIndex.current=()=>{
+      field.current.focus();
+      setAnchors(screenIndex());setOpen(true);setCurrent(0);setQuery('#');
+    };
+    return ()=>{openIndex.current=null};
+  },[openIndex]);
+  useEffect(()=>{setOpen(false);setQuery('');setCurrent(0)},[currentTool]);
   useEffect(() => {
     function focus(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault(); event.stopImmediatePropagation();
-        field.current?.focus(); field.current?.select(); setOpen(true);
+        field.current?.focus(); field.current?.select(); setCurrent(0); setOpen(true);
       }
     }
     window.addEventListener('keydown', focus, true);
@@ -44,7 +59,9 @@ export function CommandLine({ ready, navigate }) {
   function choose(item) {
     if (!item) return;
     setOpen(false); setQuery(''); setCurrent(0);
-    navigate(item.stage, item.tool);
+    if(item.legacy)window.Quantistes15?.search();
+    else if(item.el)jumpHeading(item.el);
+    else navigate(item.stage, item.tool);
   }
   function keyboard(event) {
     if (event.key === 'Escape') { setOpen(false); setQuery(''); return; }
@@ -67,15 +84,16 @@ export function CommandLine({ ready, navigate }) {
       autoComplete="off" spellCheck="false" placeholder="Funzione o comando"
       aria-label="Cerca uno strumento o un comando" aria-autocomplete="list" aria-expanded={Boolean(expanded)}
       aria-controls="qx-command-list" aria-activedescendant={expanded && matches.length ? 'qx-result-' + current : undefined}
-      onFocus={() => setOpen(true)} onKeyDown={keyboard}
+      onFocus={()=>{setOpen(true);setAnchors(screenIndex());setCurrent(0)}} onClick={()=>setOpen(true)} onKeyDown={keyboard}
       onChange={event => { setQuery(event.target.value); setCurrent(0); setOpen(true); }}/>
     <kbd aria-hidden="true">Ctrl K</kbd><button className="qx-go" type="submit" disabled={!ready} aria-label="Esegui comando">GO</button>
     <div className="qx-command-menu" hidden={!expanded}>
-      {!matches.length && <p role="status">Nessuno strumento trovato</p>}
+      {!query.trim() && <div className="qx-command-tip">Digita un nome o un codice · # per l’indice della vista</div>}
+      {!matches.length && <p role="status">{within?'Nessuna sezione visibile corrisponde alla ricerca':'Nessuno strumento trovato'}</p>}
       <ul id="qx-command-list" role="listbox" aria-label="Strumenti corrispondenti">
         {matches.map((item, i) => <li id={'qx-result-' + i} role="option" aria-selected={i === current}
-          key={item.stage + '/' + (item.tool || '')} onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
-          <b><em>{item.code}</em> {item.label}</b><span>{item.tool ? sections.find(s => s.id === item.stage).title : item.code}</span>
+          key={item.el?item.code:item.stage + '/' + (item.tool || '')} onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
+          <b><em>{item.code}</em> {item.label}</b><span>{item.group || (item.tool ? sections.find(s => s.id === item.stage)?.title : item.code)}</span>
         </li>)}
       </ul>
     </div>

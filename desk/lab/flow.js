@@ -155,7 +155,7 @@ function records(rows,days,now){
 
 /* Flussi espressi in tre unità anche diverse ma stabili per colonna.
    Il campione di riferimento non comprende mai l'osservazione da prevedere. */
-function fit(history,target){
+function fit(history,target,omit=-1){
   const n=history.length, mean=[0,0,0], m2=[0,0,0];
   let count=0;
   for(const a of history){
@@ -176,7 +176,7 @@ function fit(history,target){
   for(let i=0;i<n;i++){
     const x=history[i].x;
     let d2=0;
-    for(let k=0;k<3;k++)d2+=((x[k]-target.x[k])/sd[k])**2;
+    for(let k=0;k<3;k++)if(k!==omit)d2+=((x[k]-target.x[k])/sd[k])**2;
     const w=Math.exp(-.5*d2);
     weights[i]=w;
     sum+=w;
@@ -215,7 +215,7 @@ function crps(history,order,w,y){
   }
   return Math.max(0,score);
 }
-function scores(samples){
+function scores(samples,critical=1.96){
   const n=samples.length;
   if(!n)return {base:null,flow:null,delta:null,lo:null,hi:null};
   const base=samples.reduce((s,t)=>s+t[0],0)/n, flow=samples.reduce((s,t)=>s+t[1],0)/n;
@@ -229,7 +229,7 @@ function scores(samples){
     for(let j=k;j<n;j++)cov+=errors[j]*errors[j-k];
     variance+=2*(1-k/(lag+1))*cov;
   }
-  const width=1.96*Math.sqrt(Math.max(0,variance))/n;
+  const width=critical*Math.sqrt(Math.max(0,variance))/n;
   return {base,flow,delta,lo:delta-width,hi:delta+width};
 }
 // Affidabilità della probabilità di chiusura in cinque fasce prefissate.
@@ -248,6 +248,59 @@ function calibration(predictions,key){
   }
   return {bins,meanAbsoluteGap:n?error/n:null};
 }
+// Confronto appaiato. L'unico elemento che cambia è una coordinata della
+// distanza fra analoghi. I vincoli comuni ai tre segnali restano identici.
+function attribution(barrier){
+  const sample=[],excluded={},readings=signals.map(signal=>({signal,current:null}));
+  const critical=2.772921294608662; // Φ⁻¹(1−0,05/(2·9)), tre segnali per tre errori.
+  function evaluate(history,row,full,p,outcome){
+    const reduced=signals.map((_,k)=>fit(history,row,k));
+    if(!outcome){
+      const order=history.map((_,j)=>j).sort((a,b)=>history[a].terminal-history[b].terminal);
+      for(const [k,model] of reduced.entries()){
+        if(model.error){readings[k].current={error:model.error};continue}
+        const q=probabilities(history,model,barrier);
+        let mean=0,dist=0,cdf=0,prev=history[order[0]].terminal;
+        for(const i of order){
+          const x=history[i].terminal,d=full.flow[i]-model.flow[i];
+          // Integrale della distanza assoluta fra le due CDF empiriche.
+          dist+=Math.abs(cdf)*(x-prev);
+          cdf+=d;mean+=x*d;prev=x;
+        }
+        readings[k].current={localESS:model.localESS,close:p.close.flow-q.close.flow,
+          touch:p.touch.flow-q.touch.flow,mean,wasserstein:dist};
+      }
+      return;
+    }
+    const blocked=reduced.filter(a=>a.error);
+    if(blocked.length){
+      const reason=signals.filter((_,k)=>reduced[k].error).join(' + ');
+      excluded[reason]=(excluded[reason]||0)+1;
+      return;
+    }
+    const {order,high,hit,close,touch,crpsFull}=outcome;
+    const without=reduced.map(model=>{
+      const q=probabilities(history,model,barrier);
+      return {close:(q.close.flow-high)**2,touch:(q.touch.flow-hit)**2,
+        crps:crps(history,order,model.flow,row.terminal)};
+    });
+    sample.push({date:row.date,full:{close,touch,crps:crpsFull},without});
+  }
+  function finish(test){
+    for(const [k,reading] of readings.entries()){
+      for(const name of ['close','touch','crps']){
+        const m=scores(sample.map(r=>[r.without[k][name],r.full[name]]),critical);
+        reading[name]={without:m.base,full:m.flow,delta:m.delta,lo:m.lo,hi:m.hi};
+      }
+    }
+    const n=sample.length,candidates=test.n+test.skipped,coverage=candidates?n/candidates:null;
+    const history=sample.map(({date,full,without})=>({date,...Object.fromEntries(
+      signals.map((signal,k)=>[signal,full.crps-without[k].crps]))}));
+    return {n,candidates,coverage,skippedBase:test.skipped,skippedReduced:test.n-n,
+      excluded,readings,history};
+  }
+  return {evaluate,finish};
+}
 function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
   if(!Number.isFinite(barrier) || barrier<=-1)fail('Distanza della barriera non valida.');
   if(!Number.isFinite(now))fail('Orologio di verifica non valido.');
@@ -255,6 +308,7 @@ function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
   if(past.length<trainMin)fail('Servono almeno '+trainMin+' sedute complete. Disponibili '+past.length+'.');
   const warnings=[], close=[], touch=[], loss=[], predictions=[], excluded={};
   if(format==='close')warnings.push('Touch su sole chiusure delle barre. Eventuali passaggi tra barre restano invisibili.');
+  const paired=attribution(barrier);
   let current=null, skipped=0;
   for(let i=trainMin;i<past.length+(target?1:0);i++){
     const row=i===past.length ? target : past[i];
@@ -272,6 +326,7 @@ function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
     }
     const p=probabilities(history,model,barrier);
     if(row===target){
+      paired.evaluate(history,row,model,p);
       const paths=history.map(d=>d.path);
       current={date:row.date,asof:row.asof,spot:row.spot,...model,...p,
         paths,dates:history.map(d=>d.date),
@@ -288,6 +343,7 @@ function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
     close.push([(p.close.base-high)**2,(p.close.flow-high)**2]);
     touch.push([(p.touch.base-hit)**2,(p.touch.flow-hit)**2]);
     loss.push([crps(history,order,model.base,row.terminal),crps(history,order,model.flow,row.terminal)]);
+    paired.evaluate(history,row,model,p,{order,high,hit,close:close.at(-1)[1],touch:touch.at(-1)[1],crpsFull:loss.at(-1)[1]});
   }
   const test={n:loss.length,skipped,excluded,history:predictions,close:scores(close),touch:scores(touch),crps:scores(loss)};
   test.coverage=test.n+skipped?test.n/(test.n+skipped):null;
@@ -300,7 +356,7 @@ function run(rows,{barrier=.0025,days=[],now=Date.now()}={}){
   if(skipped)warnings.push(skipped+' sedute escluse per supporto statistico o disponibilità degli esiti. Stesse sedute per entrambi i modelli.');
   if(test.n<testMin)warnings.push('Meno di 30 sedute fuori campione. Risultati descrittivi senza intervallo di confidenza.');
   if(!target)warnings.push('Solo storico. Per una stima aggiungi una riga finale con path e released_at vuoti.');
-  return {n:past.length,cutoff,steps,current,test,warnings,barrier,format};
+  return {n:past.length,cutoff,steps,current,test,warnings,barrier,format,attribution:paired.finish(test)};
 }
 root.QLFlow=Object.freeze({parse,template,archiveTemplate,run});
 })(globalThis);

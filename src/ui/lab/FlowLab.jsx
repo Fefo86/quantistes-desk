@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Panel, Stats, Comparison, Table, Notes, num, pct, FileField, Field, save } from './Common';
+import { flowAlignment } from './marginals.mjs';
+import { Attribution } from './Attribution';
 import { Lines } from './Charts';
 
 function Validation({report}){
@@ -33,8 +35,8 @@ function Validation({report}){
   </Panel>;
 }
 
-export function FlowLab({busy,submit,setError,analysis}){
-  const [file,setFile]=useState(null), [cutoff,setCutoff]=useState('09:45'), [dist,setDist]=useState(.50), [result,display]=useState(null);
+export function FlowLab({busy,submit,setError,analysis,flowResult:result,setFlowResult:display,openDistribution,navigate}){
+  const [file,setFile]=useState(null), [cutoff,setCutoff]=useState('09:45'), [dist,setDist]=useState(.50);
   async function download(){
     try{
       await window.QLBridge.ready();
@@ -49,9 +51,9 @@ export function FlowLab({busy,submit,setError,analysis}){
     },r=>display(r));
   }
   const p=result?.current;
-  const aligned=p && analysis && !analysis.meta.referenceOnly && analysis.meta.asof.slice(0,16)===p.date+'T'+result.cutoff &&
-    analysis.meta.expiry===p.date && analysis.meta.target.slice(11,16)==='16:00' &&
-    Math.abs(analysis.meta.spot-p.spot)<.01 && Math.abs(analysis.comparison.barrier-result.barrier)<1e-10;
+  const mismatch=flowAlignment(analysis,result);
+  const replay=p&&result.cutoff==='09:45'&&window.QLBridge?.dates().includes(p.date);
+  const barrier=analysis?.comparison.barrier;
   return <>
     <Panel title="Flussi osservati · dealer, CTA e vol control">
       <p>Importa le stime nette di acquisto o vendita disponibili per ogni seduta all’orario scelto. Le date e gli spot sono già disponibili per le sedute in archivio. I tre segnali e gli orari di disponibilità vanno documentati.</p>
@@ -63,7 +65,8 @@ export function FlowLab({busy,submit,setError,analysis}){
             <button type="submit" className="ql-primary" disabled={!file}>Stima e verifica P</button>
           </div>
           <div className="ql-row">
-            <label>Orario modello ET <input type="time" min="09:45" max="15:59" value={cutoff}
+            {Number.isFinite(barrier) && Math.abs(+dist-barrier*100)>1e-8 && <button type="button" onClick={()=>{display(null);setDist(+((barrier*100).toFixed(8)))}}>Usa soglia DIST · {pct(barrier,3)}</button>}
+            <label>Orario del modello CSV · ET <input type="time" min="09:45" max="15:59" value={cutoff}
               onChange={e=>setCutoff(e.target.value)}/></label>
             <button type="button" onClick={download}>Scarica CSV con spot SPX</button>
             <button type="button" onClick={()=>save('SPX-flussi.csv',window.QLFlow.template())}>Solo intestazioni</button>
@@ -90,13 +93,20 @@ export function FlowLab({busy,submit,setError,analysis}){
       <Stats items={[['Sedute',result.n],['Fuori campione',result.test.n],['Escluse dal test',result.test.skipped],['Analoghi effettivi',num(p?.localESS,1)]]}/>
       <Notes items={result.warnings}/>
       {p && <>
-        <strong>{p.stale?'Stima storica':'Stima al cutoff'} · {p.date} · SPX {num(p.spot)}</strong>
+        <div className="ql-row">
+          <strong>{p.stale?'Stima storica':'Stima al cutoff'} · {p.date} · SPX {num(p.spot)}</strong>
+          {mismatch && <span>{mismatch}</span>}
+          {!mismatch ? <button onClick={()=>navigate('path','distributions')}>Confronta in DIST →</button> :
+            replay?<button onClick={openDistribution}>Apri archivio in DIST · {p.date} →</button> :
+            <button onClick={()=>navigate('path','distributions')}>Apri distribuzioni →</button>}
+        </div>
         <Comparison data={result.comparison} spot={p.spot} start={p.date+'T'+result.cutoff} end={p.date+'T16:00'}/>
-        {aligned && <Table caption="Confronto con il desk" cols={['Fonte allineata','Chiusura sopra','Tocco']}
+        {!mismatch && <Table caption="Confronto con il desk" cols={['Fonte allineata','Chiusura sopra','Tocco']}
           rows={[...analysis.comparison.rows.filter(r=>['q','p'].includes(r.key)),...result.comparison.rows]
             .map(r=>[({q:'Q opzioni',p:'P desk',base:'P storico',flow:'P flussi'})[r.key],pct(r.close),pct(r.touch)])}/>}
       </>}
       <Validation report={result}/>
+      <Attribution report={result}/>
     </>}
     <p>P storico equipondera le sedute disponibili nel CSV. P con flussi combina il 65% di quel campione con il 35% di analoghi per i tre segnali. Il confronto con Q e P del desk compare quando data, minuto, fixing, spot e soglia coincidono.</p>
   </>;

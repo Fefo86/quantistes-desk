@@ -1,0 +1,44 @@
+/* Scoped interaction affordances. Keep the approved palette and navigation. */
+html.quantistes body.q13-on #q13App .qt-study .qt-condition{
+  display:flex;align-items:center;gap:.45rem 1.05rem;flex-wrap:wrap;
+  padding:.25rem .42rem .25rem .62rem;background:#070809;border-left:3px solid var(--amber);
+  font-size:.8rem;color:var(--muted)
+}
+html.quantistes #q13App .qt-condition strong{color:var(--ink);font-weight:500}
+html.quantistes #q13App .qt-condition b{color:var(--cyan);font-weight:500}
+html.quantistes #q13App .qt-condition span:first-of-type b{color:var(--amber)}
+html.quantistes #q13App .qt-condition span:nth-of-type(4) b{color:var(--green)}
+html.quantistes #q13App .qt-study .qt-condition button{
+  margin-left:auto;max-width:100%;white-space:normal;color:var(--cyan);padding:.17rem .48rem;min-height:1.55rem;font-size:.79rem
+}
+html.quantistes #q13App .qt-study p.qt-warn{color:var(--gold)}
+html.quantistes #q13App .qt-study .ql-inputs input{width:100%;min-width:0}
+html.quantistes #q13App .qt-study .ql-check input{width:1rem}
+html.quantistes #q13App .qt-study .ql-row>span{font-size:.77rem}
+html.quantistes #q13App .qt-study .ql-scroll :is(td,th){white-space:nowrap}
+html.quantistes #q13App .qt-study :is(.ql-panel,.ql-body,.ql-row,.ql-inputs){max-width:100%}
+html.quantistes #q13App .qt-study .ql-panel>header select{max-width:100%;min-width:0}
+@media (max-width:690px){
+  html.quantistes body.q13-on #q13App .qt-study .qt-condition{gap:.42rem .7rem}
+  html.quantistes #q13App .qt-condition strong{flex-basis:100%}
+  html.quantistes #q13App .qt-study .qt-condition button{margin-left:0}
+}
+.qx .qx-shortcuts{display:flex;align-items:center;gap:.32rem}
+.qx .qx-shortcuts button{font-size:.77rem;line-height:1.25;color:var(--muted);padding:.09rem .18rem}
+.qx .qx-shortcuts button[aria-pressed]{font:1.05rem/1 Arial,sans-serif}
+.qx .qx-shortcuts button[aria-pressed=true],.qx .qx-shortcuts button:hover{color:var(--gold)}
+.qx .qx-shortcuts button:last-child{color:var(--cyan)}
+.qx .qx-command-tip{background:#24272b;padding:.42rem .85rem;color:var(--ink);font-size:.78rem}
+.qx .qx-command-menu{overscroll-behavior:contain}
+.qx .qx-command-menu li b{overflow-wrap:anywhere;white-space:normal}
+.qx .qx-command-menu li>span{font-size:.75rem;align-self:center;white-space:nowrap}
+@media(max-width:690px){
+  .qx .qx-heading{column-gap:.38rem;row-gap:.1rem}
+  .qx .qx-shortcuts button{padding:.12rem .25rem}
+  .qx .qx-command-menu li{font-size:.81rem;padding:.65rem .45rem;gap:.45rem}
+  .qx .qx-command-menu li span{font-size:.69rem}
+  .qx .qx-command-menu li em{display:block;width:auto}
+}
+html.quantistes #q13App .qt-study .qt-rv{font-size:.8rem;background:#0b0c0f;padding:.2rem .55rem;border-left:3px solid var(--cyan)}
+html.quantistes #q13App .qt-study .qt-rv button{color:var(--cyan);font-size:.75rem;min-height:1.55rem}
+html.quantistes #q13App .qt-rv .ql-stats{flex:1 0 100%}

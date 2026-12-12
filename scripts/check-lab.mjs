@@ -57,6 +57,7 @@ try {
   }
   page.setDefaultTimeout(40000);
   await page.waitForFunction(()=>window.QuantistesFlatDesk?.catalog().length);
+  await page.locator('#deskChartActions [data-qt-read]').waitFor({state:'attached',timeout:6000});
   await visit('VIX','regime');
   const es=lab.getByRole('table',{name:'Copertura intervalli ES'});
   await es.waitFor();
@@ -70,6 +71,28 @@ try {
   await lab.locator('.ql-stats, .ql-error').first().waitFor();
   await complete();
   await capture('scenari');
+  await page.getByRole('button',{name:'Preferito',exact:true}).click();
+  assert.equal(await page.locator('.qx-shortcuts [aria-pressed]').getAttribute('aria-pressed'),'true');
+  await page.getByRole('button',{name:'Indice ↓'}).click();
+  await page.locator('#qx-command').fill('#payoff');
+  await page.locator('#qx-command').press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.textContent?.startsWith('Premio e payoff'));
+  await lab.getByRole('table',{name:'Payoff attualizzato per contratto'}).waitFor();
+  await lab.getByLabel('Costi totali · USD').fill('2');
+  await lab.getByRole('combobox',{name:'Ingresso',exact:true}).selectOption('sell');
+  await lab.getByText('Illimitata',{exact:true}).waitFor();
+  if(captures)await page.screenshot({path:path.join(captures,'premio.png')});
+  await lab.getByLabel('Lettura della distribuzione').selectOption('gaps');
+  const gaps=lab.getByRole('slider',{name:'Differenze di probabilità per soglia'});
+  await gaps.waitFor();
+  await lab.getByRole('button',{name:'Focus · Differenze di probabilità per soglia'}).click();
+  const focus=lab.locator('dialog[open]');
+  await focus.getByRole('button',{name:'Aumenta zoom'}).click();
+  await focus.getByRole('slider',{name:'Sposta l’intervallo'}).waitFor();
+  if(captures)await page.screenshot({path:path.join(captures,'scarti.png')});
+  await page.keyboard.press('Escape');
+  await focus.waitFor({state:'hidden'});
+  await lab.getByLabel('Lettura della distribuzione').selectOption('returns');
   const compare=lab.getByRole('table',{name:'Probabilità e rendimenti dei modelli'});
   console.log(await compare.innerText());
   assert.equal(await compare.locator('tbody tr').count(),4);
@@ -89,6 +112,9 @@ try {
   assert.ok(data.meta.q && data.meta.p.ess>200 && Math.abs(data.h.stats.fft-data.h.stats.referenceCall)<1e-5);
   assert.equal(data.comparison.rows[0].touch,null);
   await visit('SKEW','skewfit');
+  await page.keyboard.press('Control+k');
+  assert.ok((await page.locator('#qx-result-0').innerText()).includes('DIST'));
+  await page.keyboard.press('Escape');
   await lab.locator('input[type=checkbox]').first().check();
   await button('Calcola smile').click();
   await complete();
@@ -110,7 +136,7 @@ try {
   await visit('PFLOW','flow-paths');
   const csv=await page.evaluate(()=>{
     const F=window.QLFlow;
-    const rows=F.parse(F.archiveTemplate(window.QLBridge.days().slice(0,181)));
+    const rows=F.parse(F.archiveTemplate(window.QLBridge.days().slice(534,715)));
     return F.template()+rows.map((r,i)=>{
       const last=i===180;
       return [r.cutoff,r.cutoff,r.cutoff,r.spot,last?0:Math.sin(i),last?0:Math.cos(i),last?0:Math.sin(.3*i),
@@ -144,6 +170,23 @@ try {
   await page.locator('.qt-study[data-study="flow-hedge"]').waitFor();
   await lab.getByRole('table',{name:'Greche per gamba'}).waitFor();
   await page.setViewportSize({width:1440,height:960});
+  await visit('PFLOW','flow-paths');
+  await lab.getByRole('table',{name:'Variazioni al cutoff attribuite a ciascun segnale'}).waitFor();
+  await lab.getByRole('button',{name:/Apri archivio in DIST/}).click();
+  await page.locator('.qt-study[data-study="distributions"]').waitFor();
+  await lab.getByText('Flussi − base CSV',{exact:false}).first().waitFor({timeout:60000});
+  await complete();
+  assert.equal(await compare.locator('tbody tr').count(),5);
+  assert.equal(await lab.getByRole('table',{name:'Payoff attualizzato per contratto'}).locator('tbody tr').count(),2);
+  await capture('flussi-sintetici');
+  await visit('HIST','history');
+  await lab.getByLabel('Metrica del confronto Q e P09').selectOption('1');
+  await lab.getByLabel('Orario del test RV5').selectOption('1');
+  await capture('replay');
+  await visit('DYN','dynamic-p');
+  await button('Verifica RV5 in HIST →').click();
+  await page.waitForFunction(()=>document.activeElement?.textContent?.startsWith('Volatilità realizzata a 5 minuti'));
+  if(captures)await page.screenshot({path:path.join(captures,'volatilita.png')});
   await page.getByRole('button',{name:'Dati e parametri'}).click();
   await page.locator('#csvFile').setInputFiles({name:'SPXW.csv',mimeType:'text/csv',buffer:Buffer.from(chainRaw)});
   await page.locator('#qxChainReceipt[data-state="loaded"]').waitFor();
@@ -165,6 +208,10 @@ try {
   assert.ok(await lab.getByText('Data Hub · P sospesa').isVisible());
   await capture('datahub');
   assert.ok(await lab.locator('.ql-row strong').filter({hasText:/Data Hub · .*SPXW/}).first().isVisible());
+  await page.getByRole('button',{name:'Dati e parametri'}).click();
+  await page.locator('#settlement').fill('7200');
+  await page.waitForFunction(()=>window.Desk?.state?.stale);
+  await lab.getByText('Data Hub · P sospesa').waitFor({state:'detached',timeout:6000});
   assert.deepEqual(log,[]);
   console.log('Moduli integrati verificati su archivio, book, flussi di prova e Data Hub');
 }finally{await browser.close()}

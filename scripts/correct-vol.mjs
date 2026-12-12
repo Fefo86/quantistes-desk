@@ -11,6 +11,31 @@ export function correctVol(path, source) {
     source = source.slice(0, start) + after + source.slice(start + before.length);
   }
   switch (path) {
+    case 'research/research-ui.js':
+      // Read the same accepted slices and calendar proofs as the native TERM
+      // report. Publish copies, keeping closures, quotes and mutable fits private.
+      swap("function guardGeneration(g){if(g!==generation)",
+        `root.QuantistesTermSnapshot=()=>{
+ const saved=reports.get('surface')?.data;
+ if(!surface||!saved||saved.asof!==surface.stamp||$('rsSurface').disabled)return null;
+ const current=state();
+ if(!current.valid||!current.result||current.result!==lastResult||current.bundle?.settings?.coordinate!=='native'||
+    current.bundle?.diagnostics?.synthetic||current.result.cfg.asof!==surface.stamp)return null;
+ const slices=surface.slices.map((r,i)=>{
+  const model=r.ws.model,spec=model.cvi,ctx=spec?.context,stamp=Q.nyEpoch(r.cfg.asof);
+  const quotes=model.fitted??[],ages=quotes.map(row=>(stamp-Q.nyEpoch(row.time))/1000);
+  const verified=!!ctx&&ctx.F===model.F&&ctx.F===r.forward.F&&ctx.T===r.T&&ctx.D===model.D&&
+    ctx.asofMs===stamp&&ctx.expiry===r.cfg.expiry&&ctx.symbol===r.cfg.symbol&&r.ws.qAudit?.passed===true&&
+    spec.certificate?.status==='CERTIFIED'&&root.CVICert.fingerprint(spec.canonical,ctx)===spec.certificate.fingerprint;
+  return {...saved.slices[i],symbol:r.cfg.symbol,stamp,verified,fixMs:ctx?.fixMs,
+    fixing:r.cfg.expiryTime,ageLimit:r.cfg.maxAge,quotes:ages.length,
+    oldest:ages.length?Math.max(...ages):null,newest:ages.length?Math.min(...ages):null,
+    fingerprint:spec?.certificate?.fingerprint};
+ });
+ return structuredClone({...saved,stamp:Q.nyEpoch(surface.stamp),slices});
+};
+function guardGeneration(g){if(g!==generation)`);
+      break;
     case 'volatility/quant-core-script.js':
       // New York has two different 01:xx hours in the fall. Keep ISO offsets
       // on those two occurrences while retaining the legacy ET format elsewhere.

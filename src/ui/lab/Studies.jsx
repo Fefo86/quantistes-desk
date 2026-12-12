@@ -4,17 +4,23 @@ import { Models, Benchmark } from './Models';
 import { HedgeLab } from './HedgeLab';
 import { DynamicValidation } from './DynamicValidation';
 import { EsValidation } from './EsValidation';
+import { PricingReplay } from './PricingReplay';
+import { TermMonitor } from './TermMonitor';
+import { DealerStress } from './DealerStress';
+import { RealizedNow,RealizedStudy } from './Realized';
 import { FlowLab } from './FlowLab';
 
 const targets = {
-  'regime':'market','skewfit':'market', 'distributions':'path', 'history':'path',
-  'flow-hedge':'dealer', 'flow-paths':'dealer'
+  'dynamic-p':'path','regime':'market','skewfit':'market', 'distributions':'path', 'history':'path',
+  'flow-hedge':'dealer', 'flow-paths':'dealer', 'signed':'dealer', 'surface':'market'
 };
 
 // One shared state, mounted directly below the existing toolbar. Moving the
 // portal retains user-supplied books, flow data and parameters without a modal.
 export function Studies({view,navigate}){
   const [host,setHost]=useState(null);
+  const [flowResult,setFlowResult]=useState(null);
+  const [request,setRequest]=useState(null);
   const [analysis,setAnalysis]=useState(null);
   const [busy,setBusy]=useState(''),[error,setError]=useState('');
   const [started,start]=useState(false);
@@ -73,14 +79,21 @@ export function Studies({view,navigate}){
     if(['distributions','flow-hedge','skewfit'].includes(tool))start(true);
   },[tool,host,view.stage]);
   if(!host)return null;
-  const props={submit,busy,invalidateModels:()=>{if(kind.current==='models'||kind.current==='hedge')cancel()},analysis,setAnalysis,setError,navigate,tool};
+  const openDistribution=()=>{
+    setRequest(flowResult);
+    navigate('path','distributions');
+  };
+  const props={submit,busy,flowResult,setFlowResult,request,setRequest,openDistribution,invalidateModels:()=>{if(kind.current==='models'||kind.current==='hedge')cancel()},analysis,setAnalysis,setError,navigate,tool};
   return createPortal(<>
     {busy && <div className="ql-progress" role="status">{busy}<button onClick={cancel}>Annulla</button></div>}
     {error && <div className="ql-error" role="alert">{error}</div>}
     {started && <div hidden={!['distributions','skewfit'].includes(tool)}><Models {...props}/></div>}
     <div hidden={tool!=='flow-hedge'}><HedgeLab {...props} showModels={()=>navigate('path','distributions')}/></div>
     <div hidden={tool!=='flow-paths'}><FlowLab {...props}/></div>
-    {tool==='history' && <><Benchmark/><DynamicValidation/></>}
+    {tool==='history' && <><PricingReplay/><DynamicValidation/><RealizedStudy/><Benchmark/></>}
+    {tool==='dynamic-p' && <RealizedNow navigate={navigate}/>}
+    {tool==='signed' && <DealerStress/>}
+    {tool==='surface' && <TermMonitor/>}
     {tool==='regime' && <EsValidation/>}
   </>,host);
 }

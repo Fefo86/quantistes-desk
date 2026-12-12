@@ -38,3 +38,12 @@ test('Percorsi di stress limitati ai test e confronto con hedge dinamico',()=>{
   assert.equal(result.example.length,params.steps+1);
   assert.ok(Number.isFinite(result.difference.rmse.estimate));
 });
+
+test('Corridoio completo a 1 minuto e primo tocco intrabar conservato a ogni minuto',()=>{
+  const path=Array(376).fill(0),high=path.slice();
+  high[172]=.008;
+  const {corridor}=compare([{key:'p',paths:[path],highs:[high]}],.005).rows[0];
+  assert.equal(corridor.x.length,376);
+  assert.equal(corridor.x[172],172/375);
+  assert.deepEqual(corridor.hits.slice(171,174),[0,1,1]);
+});

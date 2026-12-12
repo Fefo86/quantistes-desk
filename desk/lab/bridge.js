@@ -144,6 +144,26 @@ function smileGrid(model,T){
   return [...grid].sort((a,b)=>a-b).map(strike=>({strike,iv:Math.sqrt(model.varianceAt(strike)/T)}))
     .filter(x=>positive(x.iv));
 }
+// Only include paired bid/ask quotes with the same cutoff as the native mark.
+// No mids, hypothetical spreads or inferred fills are substituted.
+function quoteSheet(r,rows){
+  const Q=engine(),m=r.ws.model,now=Q.nyEpoch(r.cfg.asof);
+  const seen=new Set(),dupes=new Set(),out=[];
+  for(const x of rows){
+    if(x.expiry!==r.cfg.expiry||x.symbol!=='SPXW'||!positive(x.strike)||!x.time||
+       !['PUT','CALL'].includes(x.right))continue;
+    const age=now-Q.nyEpoch(x.time);
+    if(!(age>=0&&age<=r.cfg.maxAge*1000))continue;
+    const id=x.right+'-'+x.strike;
+    if(seen.has(id))dupes.add(id);
+    seen.add(id);
+    if(!positive(x.bid)||!positive(x.ask)||x.bid>x.ask)continue;
+    const mark=m.price(x.strike,x.right);
+    if(!positive(mark))continue;
+    out.push({id,strike:x.strike,side:x.right,bid:x.bid,ask:x.ask,mark,time:x.time});
+  }
+  return out.filter(x=>!dupes.has(x.id)).sort((a,b)=>a.strike-b.strike);
+}
 function fromQ(r,spot,source){
   const w=r.ws,m=w.model,{asof,expiry,expiryTime}=r.cfg;
   const target=expiry+'T'+expiryTime;
@@ -199,7 +219,11 @@ function snapshot({allowSettlement=false}={}){
   }
   const out=fromQ(r,spot,state.demo?'Data Hub · demo SPXW':'Data Hub · SPXW');
   out.p=matchingP(r,spot,state.parsed.rows);
-  if(!state.demo)out.context=contextAt(r,spot);
+  out.demo=!!state.demo;
+  if(!out.demo){
+    out.context=contextAt(r,spot);
+    out.quotes=quoteSheet(r,rows);
+  }
   if(!out.p)out.warnings.push('P non allineata. Occorrono SPX cash e chain 0DTE sullo stesso minuto, con fixing alle 16:00 ET.');
   return out;
 }
@@ -235,7 +259,10 @@ async function historical(date='2026-11-19'){
     .map(([right,bid,ask])=>({symbol:'SPXW',expiry:date,strike,right,bid,ask,time:asof,spot})));
   const r=await compute(rows,cfg);
   let out;
-  if(certified(r))out=fromQ(r,spot,'Archivio SPXW · 09:45 ET');
+  if(certified(r)){
+    out=fromQ(r,spot,'Archivio SPXW · 09:45 ET');
+    out.quotes=quoteSheet(r,rows);
+  }
   else{
     // An uncertified slice has no Q. Preserve observed OTM mid-IV for exploratory simulations only.
     const Q=engine(),T=r.T,forward=Q.inferForward(rows,r.cfg,T).F;

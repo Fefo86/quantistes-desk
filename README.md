@@ -52,15 +52,20 @@ Le licenze dei caratteri, delle librerie e i notice presenti nel documento origi
 
 ## Analisi integrate
 
+[Guida a distribuzioni, flussi, premi e grafici](docs/desk-flow.md) · **Ctrl K** apre comandi, preferiti e recenti. Con **#** cerchi un titolo nella vista corrente.
+
 Digita il comando con **Ctrl K** e premi Invio. L'indirizzo della vista si può salvare fra i preferiti. Tutti i moduli usano il browser locale. Le impostazioni della simulazione e i file del portafoglio e dei flussi restano disponibili durante la navigazione fra le viste fino al ricaricamento della pagina. Un nuovo CSV SPXW o il ricalcolo dei livelli invalida la simulazione precedente.
 
 | Comando | Vista | Funzioni |
 | --- | --- | --- |
-| DIST | Probabilità fisica → Distribuzioni Q/P | Prezzi, rendimenti, tocco e corridoio |
+| DIST | Probabilità fisica → Distribuzioni Q/P | Rendimenti, corridoi, tocco, scarti Q/P/flussi, premi e rischio per contratto |
 | SKEW | Volatilità → Skew e fit | Smile Heston, rough Bergomi, stima di H e controlli MC, Lewis e FFT |
 | HEDGE | Dealer flow → Hedge engine | Portafoglio CSV, delta e rete, costi e impatto |
-| PFLOW | Dealer flow → Flow paths | P storica e condizionata, copertura e calibrazione |
-| HIST | Probabilità fisica → Replay storico | Benchmark SPX e confronto intraday con intervalli simultanei |
+| PFLOW | Dealer flow → Flow paths | P storica e condizionata, contributo di dealer, CTA e vol control |
+| HIST | Probabilità fisica → Replay storico | Replay appaiato Q/P09, benchmark SPX, P intraday e RV5 |
+| DYN | Probabilità fisica → P dinamica | Regime RV5 e confronto con la P per percorso |
+| LAD | Dealer flow → Signed ladder | Copertura per strike con shock di spot, IV e orizzonte |
+| TERM | Volatilità → Term structure | Varianza implicita per intervallo fra fixing |
 | VIX | Volatilità → Regimi VIX | Serie VIX/VVIX e verifica ES a cinque minuti con finestre disgiunte o complete |
 
 Consulta [la verifica del desk](docs/audit.md) per le modifiche, i risultati e i limiti. I comandi e i percorsi sono in `src/ui/tools.js`. Il componente `src/ui/lab/Studies.jsx` inserisce ogni analisi nella vista di destinazione.
@@ -78,3 +83,8 @@ I moduli in `desk/lab/` sono indipendenti dall'HTML canonico. Le viste sono in `
 - [Posizioni, costi e test della rete](docs/lab-hedges.md)
 - [CSV dei flussi, formula e verifica cronologica](docs/lab-flow.md)
 - [Confronto storico delle distribuzioni su SPX](docs/lab-benchmark.md)
+- [Verifica storica Q e P09](docs/replay-qp.md)
+- [Confronti su RV5](docs/audit-rv-signal.md)
+- [Stress dealer per strike](docs/dealer-stress.md)
+- [Varianza implicita per scadenza](docs/term-monitor.md)
+- [Contributo dei singoli segnali](docs/lab-attribution.md)
