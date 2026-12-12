@@ -5,8 +5,12 @@ import { sections } from '../ui/sections';
 import { useDesk } from '../ui/useDesk';
 import { installDeskCopy } from '../ui/terminal-copy';
 
+import { QuantLab } from '../ui/lab/QuantLab';
+
 export default function InstitutionalDesk() {
   const view = useDesk();
+  const [lab, setLab] = useState(false);
+  const [visited, setVisited] = useState(false);
   const [csrf, setCsrf] = useState('');
   const section = sections.find(item => item.id === view.stage) || sections[0];
   useEffect(() => {
@@ -35,6 +39,7 @@ export default function InstitutionalDesk() {
     return () => observer.disconnect();
   }, []);
   function navigate(stage, tool) {
+    if(stage==='lab'){setVisited(true);setLab(true);return;}
     window.QuantistesFlatDesk?.go(stage, tool);
     window.scrollTo({top:0,behavior:'instant'});
     requestAnimationFrame(() => document.getElementById('desk-intestazione')?.focus({preventScroll:true}));
@@ -44,6 +49,7 @@ export default function InstitutionalDesk() {
     <div className="qx"><a className="qx-skip" href="#desk-intestazione">Vai all’area di lavoro</a>
       <Masthead view={view} section={section} navigate={navigate} csrf={csrf}/>
     </div>
+    {visited && <QuantLab active={lab} onClose={() => setLab(false)}/>}
     <noscript>Attiva JavaScript per utilizzare i calcoli del desk.</noscript>
   </>;
 }

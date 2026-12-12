@@ -1,0 +1,116 @@
+.qx-actions button.qx-lab-launch {color:var(--amber);font-weight:600;letter-spacing:.03em;border:1px solid #6b5229;gap:.32rem;background:#1a140b}
+html:has(#quant-lab[open]) {overflow:hidden}
+html.quantistes dialog#quant-lab {
+  position:fixed;inset:0;margin:auto;padding:0;width:min(99vw,110rem);height:97dvh;
+  max-width:100vw;max-height:100dvh;overflow:auto;scrollbar-color:#55575a #161719;overscroll-behavior:contain;
+  font:400 .84rem/1.5 var(--terminal-mono);font-variant-numeric:tabular-nums;
+  background:#040506;color:var(--ink);border:1px solid #53575b;border-top:2px solid var(--orange);
+  color-scheme:dark;box-sizing:border-box;scroll-padding-top:4rem
+}
+#quant-lab:not([open]), #quant-lab [hidden]{display:none!important}
+#quant-lab::backdrop{background:rgba(0,0,0,.84)}
+#quant-lab *{box-sizing:border-box}
+#quant-lab :is(button,input,textarea,select,fieldset){font:inherit;margin:0;box-shadow:none;border-radius:0;letter-spacing:normal;text-transform:none}
+#quant-lab :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+#quant-lab :is(input,textarea,select,button){border:1px solid #41464a;background:#111417;color:var(--ink);min-height:2rem;padding:.3rem .6rem;line-height:1.35;max-width:100%;min-width:0}
+#quant-lab input,#quant-lab select {color:#b4e7f2;background:#090c0e}
+#quant-lab :is(button,select,summary){cursor:pointer}
+#quant-lab button:hover:not(:disabled){background:#292c30;border-color:#878f93;color:white}
+#quant-lab :disabled{cursor:default;opacity:.62}
+#quant-lab :is(input[type=checkbox],input[type=range]){accent-color:var(--amber);min-height:auto}
+#quant-lab button.ql-primary{background:var(--amber);border-color:var(--amber);color:#110f0b;font-weight:600;padding-inline:1rem}
+#quant-lab button.ql-primary:hover:not(:disabled){background:#ffbf62;color:#121212}
+#quant-lab .ql-nav{display:flex;align-items:center;gap:1.5rem;background:#101215;position:sticky;z-index:5;top:0;padding:0 1rem;border-bottom:1px solid #474a4d}
+#quant-lab .ql-title{display:flex;align-items:baseline;gap:.65rem;white-space:nowrap}
+#quant-lab .ql-title strong{color:var(--amber);font-size:1.07rem;letter-spacing:.025em}
+#quant-lab small{color:var(--muted);font:inherit;font-size:.757rem}
+#quant-lab nav{display:flex;gap:0;align-items:stretch}
+#quant-lab nav button{border:0;border-bottom:2px solid transparent;min-height:2.9rem;background:none;color:var(--muted);padding-inline:1rem}
+#quant-lab nav button span{color:var(--dim);margin-right:.22rem}
+#quant-lab nav button[aria-pressed=true]{color:white;border-color:var(--amber);background:#212327}
+#quant-lab nav button[aria-pressed=true] span{color:var(--amber)}
+#quant-lab .ql-close{margin-left:auto;border:0;font:400 1.65rem/1 var(--terminal-mono);background:none}
+#quant-lab .ql-content{padding:.75rem var(--edge) 3rem}
+#quant-lab .ql-content>div:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:.72rem}
+#quant-lab .ql-content>div:is(.ql-error,.ql-progress){display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;background:#131c21;border-left:3px solid var(--cyan);color:var(--cyan);padding:.55rem .85rem}
+#quant-lab .ql-content>div.ql-error{color:#ff9698;background:#211416;border-color:var(--red)}
+#quant-lab .ql-panel{min-width:0;background:#090b0d;border:1px solid var(--rule)}
+#quant-lab .ql-panel>header{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .7rem;padding:.44rem .7rem;background:#141618;border-bottom:1px solid var(--rule);min-height:2.62rem}
+#quant-lab .ql-panel>header span{color:var(--amber)}
+#quant-lab .ql-panel h3{margin:0 auto 0 0;font:600 .85rem/1.4 var(--terminal-mono);letter-spacing:.028em;text-transform:uppercase;color:#f0f1f3}
+#quant-lab .ql-panel>header select{font-size:.77rem;min-height:1.7rem;padding:.1rem .4rem}
+#quant-lab .ql-body{display:grid;gap:.65rem;grid-template-columns:minmax(0,1fr);padding:.67rem}
+#quant-lab .ql-body>button{justify-self:start}
+#quant-lab .ql-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+#quant-lab .ql-row{display:flex;flex-wrap:wrap;align-items:center;gap:.48rem .7rem}
+#quant-lab .ql-row>strong{font-weight:500;color:var(--amber);margin-right:auto}
+#quant-lab .ql-row>p{margin-right:auto;flex:1 1 11rem}
+#quant-lab .ql-row>button{font-size:.78rem}
+#quant-lab .ql-inputs{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.5rem .72rem}
+#quant-lab .ql-inputs label{display:grid;gap:.26rem;flex:1 1 auto;min-width:0}
+#quant-lab .ql-inputs label input{width:100%;max-width:none;min-width:5rem;field-sizing:content}
+#quant-lab .ql-inputs input[type=number]{width:0;min-width:100%}
+#quant-lab fieldset{padding:.72rem;background:var(--panel);display:grid;min-width:0;border:1px solid var(--rule);gap:.62rem}
+#quant-lab form{margin:0}
+#quant-lab label,#quant-lab summary{color:#c3c6ca;font:400 .78rem/1.45 var(--terminal-mono)}
+#quant-lab .ql-check{display:flex;gap:.48rem;align-items:center}
+#quant-lab .ql-step{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;color:var(--cyan)}
+#quant-lab .ql-step input{flex:1 1 12rem;padding:0}
+#quant-lab details{background:none;border:0;padding:0;margin:0}
+#quant-lab details[open]>*+*{margin-top:.7rem}
+#quant-lab summary{color:var(--amber);padding:.09rem 0}
+#quant-lab .ql-file{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;min-width:0}
+#quant-lab .ql-file label{position:relative;display:inline-flex;align-items:center;min-height:2rem;color:#c5f0ff;background:#0d2029;border:1px solid #30637a;cursor:pointer;padding:.2rem .67rem}
+#quant-lab .ql-file label:focus-within{outline:1px solid var(--cyan)}
+#quant-lab .ql-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#quant-lab .ql-file small{overflow-wrap:anywhere;color:var(--green)}
+#quant-lab .ql-file small[role=alert]{color:var(--red)}
+#quant-lab .ql-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:0}
+#quant-lab .ql-stats>div{padding:.42rem .8rem;background:#0c0e10}
+#quant-lab dt{color:#adb1b7;text-transform:uppercase;font-size:.72rem;letter-spacing:.03em}
+#quant-lab dd{color:var(--ink);font-weight:500;font-size:1.12rem;margin:0}
+#quant-lab .ql-stats>div:first-child dd{color:var(--amber)}
+#quant-lab .ql-scroll{overflow:auto;min-width:0}
+#quant-lab table{font:400 .79rem/1.4 var(--terminal-mono);border:0;border-collapse:collapse;min-width:100%;white-space:nowrap}
+#quant-lab :is(td,th){border:0;border-bottom:1px solid var(--hairline);text-align:right;padding:.38rem .56rem}
+#quant-lab td{color:#e2e4e6}
+#quant-lab th{text-transform:none;color:#b9c3cf;letter-spacing:0;font-weight:500;background:#101316}
+#quant-lab th:first-child{text-align:left;position:sticky;left:0;color:#e8e8ea}
+#quant-lab tbody tr:hover :is(td,th){background:#1b222a}
+#quant-lab p,#quant-lab .ql-notes{margin:0;font:400 .775rem/1.55 var(--terminal-mono);color:var(--muted);overflow-wrap:anywhere}
+#quant-lab .ql-notes{color:#ebc892;border-left:2px solid #a87c36;padding:.4rem .72rem;background:#17140f;list-style:none}
+@media(min-width:1650px){#quant-lab .ql-inputs label{max-width:20rem}}
+@media(max-width:980px){
+  #quant-lab .ql-grid{grid-template-columns:minmax(0,1fr)}
+  #quant-lab .ql-title small{display:none}
+  #quant-lab nav button{padding-inline:.65rem}
+}
+@media(max-width:790px){
+  .qx-brand-desk{display:none}
+  html.quantistes dialog#quant-lab{width:100vw;height:100dvh;border-inline:0;scroll-padding-top:6rem}
+  #quant-lab .ql-nav{flex-wrap:wrap;gap:0;padding:0 .55rem}
+  #quant-lab nav{order:3;flex:1 0 100%;max-width:100%;justify-content:space-between}
+  #quant-lab nav button{font-size:clamp(.65rem,2.9vw,.8rem);flex:auto;padding:.1rem .15rem;min-height:2.55rem}
+  #quant-lab nav button span{display:none}
+  #quant-lab .ql-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #quant-lab .ql-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+  #quant-lab .ql-inputs label:has(select),#quant-lab .ql-inputs button,#quant-lab .ql-file{grid-column:1/-1}
+  #quant-lab .ql-panel h3{font-size:.77rem}
+}
+@media(max-width:440px){
+  .qx-clock{display:none}
+  #quant-lab .ql-body{padding:.44rem}
+  #quant-lab fieldset{padding:.52rem}
+  #quant-lab .ql-panel>header{padding:.55rem}
+  #quant-lab th:first-child{position:static}
+}
+#quant-lab .ql-panel>header select,#quant-lab .ql-row>select,#quant-lab label>select{width:auto}
+#quant-lab .ql-inputs label>select{width:100%}
+#quant-lab .ql-inputs label,#quant-lab .ql-inputs input{margin:0}
+#quant-lab .ql-inputs label{align-content:end}
+#quant-lab fieldset .ql-inputs button{align-self:end}
+@media(max-width:790px){
+  #quant-lab fieldset .ql-inputs label:has(select){grid-column:auto}
+  #quant-lab fieldset .ql-inputs label:has(select option[value=desk]){grid-column:1/-1}
+  #quant-lab fieldset .ql-inputs button{grid-column:1/-1}
+}

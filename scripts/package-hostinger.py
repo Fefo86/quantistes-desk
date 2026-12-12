@@ -56,7 +56,7 @@ with zipfile.ZipFile(target/"Quantistes-Hostinger.zip", "w") as z:
 with zipfile.ZipFile(target/"Quantistes-WordPress.zip","w") as z:
     tree(z,root/"wordpress")
 with zipfile.ZipFile(target/"Quantistes-Sorgenti-Next.zip","w") as z:
-    for folder in ["src","desk","scripts","wordpress","hosting","licenses",".github"]:
+    for folder in ["src","desk","scripts","wordpress","hosting","licenses",".github","tests","docs"]:
         tree(z, root/folder,folder+"/")
     for name in ["package.json","package-lock.json","next.config.mjs","README.md","AGGIORNAMENTI.txt","INSTALLAZIONE.html","public/quantistes.svg",".gitignore"]:
         put(z,name,(root/name).read_bytes())

@@ -71,8 +71,13 @@ flush();
 const pdfAdapter = fs.readFileSync(path.join(root, 'src/ui/pdf-resources.js'), 'utf8');
 scriptAsset('pdf-resources', '(' + pdfAdapter.trim() + ')(' + JSON.stringify(Object.fromEntries(lazy)) + ');');
 
+// Research add-on is separate from the byte-verified original terminal.
+const labFile = name => fs.readFileSync(path.join(desk, 'lab', name + '.js'), 'utf8');
+const worker = asset('quant-lab-worker', 'js', ['vol','hedges','flow','analysis','worker'].map(labFile).join('\n;\n'));
+const bridge = asset('quant-lab-data', 'js', ['bridge','flow','hedges'].map(labFile).join('\n;\n'));
+layout.push('<script id="ql-bridge" data-worker="' + worker + '" src="' + bridge + '"></script>');
 const originalCss = asset('workspaces', 'css', terminalMaterials(sheets.join('\n')));
-const uiFiles = ['tokens.css','chrome.css','workspace.css','mobile.css','terminal-charts.css'];
+const uiFiles = ['tokens.css','chrome.css','workspace.css','mobile.css','terminal-charts.css','lab.css','lab-charts.css'];
 const theme = asset('institutional','css',uiFiles.map(file => fs.readFileSync(path.join(root, 'src/styles',file),'utf8')).join('\n') + localMarketStyles);
 const fontDir = path.join(root, 'public/ui-fonts');
 fs.rmSync(fontDir,{recursive:true,force:true});

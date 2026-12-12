@@ -49,3 +49,21 @@ I feed SineMath/ThetaData, il bridge ES/VIX e OptionsDepth sono disattivati prim
 Per importare deliberatamente una nuova edizione, parti da un checkout separato ed esegui `python3 scripts/import-html.py /percorso/nuova-edizione.html`. Verifica le differenze in `desk/` e i riferimenti di parità prima di aggiornare la build. Gli stili si modificano in `src/styles/`. Le regole di presentazione per i renderer legacy sono in `scripts/theme-chart-source.mjs`. Gli identificatori e le isole dati interni all’Atlas restano verificabili.
 
 Le licenze dei caratteri, delle librerie e i notice presenti nel documento originale sono inclusi in `licenses/` e `desk/data/`.
+
+## Quant Lab
+
+Apri **QUANT LAB** nella barra superiore oppure digita **LAB** nella ricerca. Su mobile il pulsante è **LAB**. Le analisi restano locali e le esportazioni JSON conservano parametri e risultati. I modelli utilizzano un worker dedicato. Il comando Annulla interrompe le simulazioni senza modificare i calcoli nel Data Hub. Le schermate mantengono lo snapshot indicato fino alla successiva simulazione.
+
+1. **Distribuzioni** usa il risultato CVI calcolato nel Data Hub oppure il replay SPXW delle 09:45 ET. In assenza di una chain valida il laboratorio seleziona il 19 novembre 2026 dallo storico. Puoi cambiare seduta, impostare la soglia in percentuale e confrontare Q, P allineata, Heston e rough Bergomi. Il primo tocco richiede un percorso. La curva Q terminale da sola lascia quel campo vuoto. Se lo spot nel CSV è fuori finestra, puoi scegliere esplicitamente di fare uno scenario dal riferimento impostato. P e flussi restano sospesi in quel caso.
+2. **Deep Hedging** usa le simulazioni della prima schermata. Sostituisci lo straddle di esempio con il portafoglio SPXW firmato per la stessa seduta e scadenza. La rete viene addestrata e valutata nel simulatore. Impatto permanente, costi e limiti sono modificabili. L'impatto di mercato è uno stress ipotetico distinto dalla stima della P.
+3. **P con flussi** permette di scaricare date e spot già compilati. Occorrono segnali contemporanei dei dealer, dei CTA e dei fondi a volatilità obiettivo, con gli orari di osservazione e pubblicazione. Il file richiede 60 sedute con esito disponibile e supporto statistico sufficiente. Una riga finale senza esito genera la previsione. Il confronto con la P storica equiponderata usa le stesse sedute. Almeno 30 prove aggiuntive consentono di stimare gli intervalli al 95%. I dati demo ad orari disallineati sono esclusi.
+
+I moduli in `desk/lab/` sono indipendenti dall'HTML canonico. Le viste sono in `src/ui/lab/`, gli stili in `src/styles/lab*.css`. I test dei modelli sono inclusi in `npm run verify`. Dopo la build, esegui `npm run test:lab` con Chrome oppure specifica il percorso di Chromium nella variabile CHROME_BIN. Con `npm run benchmark:lab` rigeneri il confronto storico prima di ricompilare. L'intestazione HTTP X-Quantistes-Release della pagina di accesso contiene le prime 16 cifre esadecimali dello SHA-256 del manifest della build.
+
+### Documentazione dei modelli
+
+- [Snapshot e allineamento temporale](docs/lab-bridge.md)
+- [Heston, rough Bergomi, Fourier, Hurst](docs/lab-vol.md)
+- [Posizioni, costi e test della rete](docs/lab-hedges.md)
+- [CSV dei flussi, formula e verifica cronologica](docs/lab-flow.md)
+- [Confronto storico delle distribuzioni su SPX](docs/lab-benchmark.md)

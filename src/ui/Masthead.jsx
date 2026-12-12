@@ -15,6 +15,8 @@ export function Masthead({ view, section, navigate, csrf }) {
       <div className="qx-titlebar">
         <div className="qx-brand"><span className="qx-mark"><Mark/></span><b>Quantistes</b><span className="qx-brand-desk">Institutional Desk</span></div>
         <div className="qx-actions">
+          <button type="button" className="qx-lab-launch" aria-label="Quant Lab" aria-haspopup="dialog"
+            onClick={()=>navigate('lab')} disabled={!view.ready}><span>QUANT </span>LAB</button>
           <span className="qx-clock" title="Ora di New York"><span>NY</span> <time>{view.clock.replace(/^NEW YORK\s*·\s*/i,'') || '––:––'}</time></span>
           <button type="button" disabled={!view.ready || view.replayBusy} onClick={() => document.getElementById('q13Demo')?.click()} aria-label="Replay storico"><Icon name="replay" size={15}/><span>{view.replayBusy ? 'Caricamento…' : 'Replay'}</span></button>
           <button className="qx-session" type="button" disabled={!view.ready} onClick={() => window.Quantistes15?.settings()} aria-label="Dati e parametri"><Icon name="sliders" size={15}/><span>Parametri</span></button>

@@ -9,6 +9,7 @@ function commands(value) {
   const query = normalize(value);
   if (!query) return [];
   const stages = sections.map(({ id, title, code }) => ({ stage: id, label: title, code }));
+  stages.push({stage:"lab",label:"Quant Lab · Heston, Rough Volatility, Deep Hedging, P flussi",code:"LAB"});
   const tools = (window.QuantistesFlatDesk?.catalog() || []).map(item => ({
     stage: item.stage, tool: item.id, label: item.name, code: item.id
   }));

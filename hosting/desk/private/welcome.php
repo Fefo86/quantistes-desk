@@ -3,6 +3,11 @@ declare(strict_types=1);
 function qd_login(int $status = 200, string $note = ''): never {
     http_response_code($status);
     header('Content-Type: text/html; charset=utf-8');
+    // The fingerprint identifies the installed release without exposing any protected URL.
+    $manifest = __DIR__ . '/assets.php';
+    if (is_readable($manifest)) {
+        header('X-Quantistes-Release: ' . substr(hash_file('sha256', $manifest), 0, 16));
+    }
     if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
 ?>
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Accesso · Quantistes Institutional Desk</title>

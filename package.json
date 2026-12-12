@@ -6,7 +6,9 @@
   "scripts": {
     "prepare:desk": "node scripts/build-runtime.mjs",
     "build": "node scripts/build-runtime.mjs && next build --webpack && node scripts/finish-export.mjs",
-    "verify": "node scripts/verify-origin.mjs"
+    "verify": "node scripts/verify-origin.mjs && node --test tests/*.mjs",
+    "test:lab": "node scripts/check-lab.mjs out",
+    "benchmark:lab": "node scripts/lab-benchmark.mjs --write"
   },
   "dependencies": {
     "@fontsource/barlow": "5.3.0",
